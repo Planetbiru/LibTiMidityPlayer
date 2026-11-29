@@ -2546,15 +2546,20 @@ class TimidityPlayer {
                 this.audioContext.resume();
             }
 
-            // missingProgram could be the missing program number or drum key
-            const missingProgram = this.c.noteOn(this.realtimeSongPtr, channel, bank, program, pitch, velocity, pan, bend, modulation, sustain);
+            const needsInstrumentLoad = this.c.noteOn(this.realtimeSongPtr, channel, bank, program, pitch, velocity, pan, bend, modulation, sustain);
 
-            if (missingProgram > 0) {
+            if (needsInstrumentLoad > 0) {
                 const reqProgram = (channel === 9) ? pitch : program;
-                // The required instrument is not loaded. Load it and then retry playing the note.
-                return this.setRealtimeInstrument(channel, reqProgram, bank).then(loaded => {
-                    if (loaded) {
-                        this.c.noteOn(this.realtimeSongPtr, channel, bank, program, pitch, velocity, pan, bend, modulation, sustain);
+                const loadAndPlay = targetBank =>
+                    this.setRealtimeInstrument(channel, reqProgram, targetBank).then(loaded => {
+                        if (loaded) {
+                            this.c.noteOn(this.realtimeSongPtr, channel, targetBank, program, pitch, velocity, pan, bend, modulation, sustain);
+                        }
+                        return loaded;
+                    });
+                return loadAndPlay(bank).then(loaded => {
+                    if (!loaded && bank !== 0) {
+                        return loadAndPlay(0);
                     }
                 });
             }
@@ -2658,7 +2663,11 @@ class TimidityPlayer {
         this.Module._free(dummyMidiPtr);
         return this._loadRequiredPatches(patchListString, { bank, isDrum, program }).then(() => {
             if (this.songPtr !== songPtr) return false;
-            return this.c.loadProgram(songPtr, bank, program, isDrum) === 0;
+            const loaded = this.c.loadProgram(songPtr, bank, program, isDrum) === 0;
+            if (!loaded && bank !== 0) {
+                return this.loadInstrumentForSong(channel, program, 0);
+            }
+            return loaded;
         });
     }
 
