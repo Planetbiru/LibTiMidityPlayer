@@ -840,19 +840,23 @@ uint32 mid_song_get_current_tick(MidSong *song)
 /* Dynamically load a specific program into a song */
 int mid_song_load_program(MidSong *song, int bank, int program, int is_drum)
 {
+    MidToneBank *selected_bank;
     MidToneBankElement *tone;
     MidInstrument **out;
-    if (!song) return -1;
+    if (!song || bank < 0 || bank >= 128 || program < 0 || program >= 128) return -1;
     if (is_drum) {
-        if (!song->drumset[bank]) return -1;
-        tone = &song->drumset[bank]->tone[program];
-        out = &song->drumset[bank]->instrument[program];
+        selected_bank = song->drumset[bank];
+        if ((!selected_bank || !selected_bank->tone[program].name) && bank != 0)
+            selected_bank = song->drumset[0];
     } else {
-        if (!song->tonebank[bank]) return -1;
-        tone = &song->tonebank[bank]->tone[program];
-        out = &song->tonebank[bank]->instrument[program];
+        selected_bank = song->tonebank[bank];
+        if ((!selected_bank || !selected_bank->tone[program].name) && bank != 0)
+            selected_bank = song->tonebank[0];
     }
+    if (!selected_bank) return -1;
+    tone = &selected_bank->tone[program];
     if (!tone->name) return -1; /* Patch not defined in timidity.cfg */
+    out = &selected_bank->instrument[program];
     
     return load_instrument(song, tone->name, out, is_drum, tone->pan, tone->amp, tone->note, tone->strip_loop, tone->strip_envelope, tone->strip_tail);
 }

@@ -812,13 +812,21 @@ static void recompute_amp(MidSong *song, int v)
 static void start_note(MidSong *song, MidEvent *e, int i)
 {
   MidInstrument *ip;
+  MidToneBank *bank;
   int j;
 
   if (ISDRUMCHANNEL(song, e->channel))
     {
-      if (!(ip=song->drumset[song->channel[e->channel].bank]->instrument[e->a]))
+      int bank_number = song->channel[e->channel].bank;
+      bank = (bank_number >= 0 && bank_number < 128)
+        ? song->drumset[bank_number]
+        : NULL;
+      if (!bank || !(ip=bank->instrument[e->a]) ||
+	  ip == MAGIC_LOAD_INSTRUMENT)
 	{
-	  if (!(ip=song->drumset[0]->instrument[e->a]))
+	  bank = song->drumset[0];
+	  if (!bank || !(ip=bank->instrument[e->a]) ||
+	      ip == MAGIC_LOAD_INSTRUMENT)
 	    return; /* No instrument? Then we can't play. */
 	}
       if (ip->samples != 1)
@@ -839,11 +847,20 @@ static void start_note(MidSong *song, MidEvent *e, int i)
     {
       if (song->channel[e->channel].program == SPECIAL_PROGRAM)
 	ip=song->default_instrument;
-      else if (!(ip=song->tonebank[song->channel[e->channel].bank]->
-		 instrument[song->channel[e->channel].program]))
+      else
 	{
-	  if (!(ip=song->tonebank[0]->instrument[song->channel[e->channel].program]))
-	    return; /* No instrument? Then we can't play. */
+	  int bank_number = song->channel[e->channel].bank;
+	  bank = (bank_number >= 0 && bank_number < 128)
+	    ? song->tonebank[bank_number]
+	    : NULL;
+	  if (!bank || !(ip=bank->instrument[song->channel[e->channel].program]) ||
+	      ip == MAGIC_LOAD_INSTRUMENT)
+	    {
+	      bank = song->tonebank[0];
+	      if (!bank || !(ip=bank->instrument[song->channel[e->channel].program]) ||
+		  ip == MAGIC_LOAD_INSTRUMENT)
+		return; /* No instrument? Then we can't play. */
+	    }
 	}
 
       if (ip->sample->note_to_use) /* Fixed-pitch instrument? */
@@ -1785,7 +1802,9 @@ int mid_note_on(MidSong *song, int channel, int bank, int program, int note, int
   MidInstrument *ip;
   int i;
 
-  if (!song || !song->playing || channel < 0 || channel >= 16) return -1;
+  if (!song || !song->playing || channel < 0 || channel >= 16 ||
+      bank < 0 || bank >= 128 || program < 0 || program >= 128 ||
+      note < 0 || note >= 128) return -1;
   if (song->channel_mute & (1 << channel)) return -1;
 
   if (channel == 9) {
@@ -1800,11 +1819,19 @@ int mid_note_on(MidSong *song, int channel, int bank, int program, int note, int
 
   if (ISDRUMCHANNEL(song, channel))
   {
-    if (!(ip = song->drumset[song->channel[channel].bank]->instrument[note]))
+    MidToneBank *drumset = song->drumset[song->channel[channel].bank];
+    ip = drumset ? drumset->instrument[note] : NULL;
+    if (ip == MAGIC_LOAD_INSTRUMENT ||
+        (!ip && drumset && drumset->tone[note].name))
+      return note + 1; /* Request loading the mapped drum instrument. */
+    if (!ip)
     {
-      if (!(ip = song->drumset[0]->instrument[note]))
-        return note; /* Return missing drum note (as program) */
+      drumset = song->drumset[0];
+      if (!drumset || !(ip = drumset->instrument[note]))
+        return note + 1; /* Positive result signals a missing drum instrument. */
     }
+    if (ip == MAGIC_LOAD_INSTRUMENT)
+      return note + 1; /* Positive result signals a missing drum instrument. */
   }
   else
   {
@@ -1815,14 +1842,23 @@ int mid_note_on(MidSong *song, int channel, int bank, int program, int note, int
     }
     if (song->channel[channel].program == SPECIAL_PROGRAM)
       ip = song->default_instrument;
-    else if (!(ip = song->tonebank[song->channel[channel].bank]->instrument[song->channel[channel].program]))
+    else
     {
-      if (!(ip = song->tonebank[0]->instrument[song->channel[channel].program]))
-      {
-        return program; /* Return missing program number */
-      }
+      MidToneBank *tonebank = song->tonebank[song->channel[channel].bank];
+      ip = tonebank ? tonebank->instrument[song->channel[channel].program] : NULL;
+      if (ip == MAGIC_LOAD_INSTRUMENT ||
+          (!ip && tonebank && tonebank->tone[song->channel[channel].program].name))
+        return program + 1; /* Request loading the mapped instrument. */
       if (!ip)
-        return program; /* Return missing program number */
+      {
+        tonebank = song->tonebank[0];
+        if (!tonebank || !(ip = tonebank->instrument[song->channel[channel].program]))
+        {
+          return program + 1; /* Positive result signals a missing instrument. */
+        }
+      }
+      if (ip == MAGIC_LOAD_INSTRUMENT)
+        return program + 1; /* Request loading the fallback instrument. */
     }
   }
 

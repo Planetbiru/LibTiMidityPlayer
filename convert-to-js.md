@@ -90,7 +90,15 @@ the C-core allocation limit. The limit applies only to allocations made through
 the C core's `timi_*` allocator wrappers; it does not set the WebAssembly heap
 maximum or constrain JavaScript-owned buffers. `ALLOW_MEMORY_GROWTH=1` lets
 Emscripten grow the heap up to the build's configured maximum. Rebuild and
-deploy the generated `libtimidity.js` after changing the C sources.
+deploy the matching generated files after changing C sources; for WebAssembly,
+deploy both `libtimidity.wasm.js` and its matching `libtimidity.wasm.wasm`.
+The real-time `mid_note_on` API validates bank, program, and note indexes
+(0-127), safely falls back to bank 0 when a selected bank is unavailable, and
+recognizes the lazy-load marker instead of dereferencing it. A positive return
+requests loading the instrument; the requested index is encoded as index + 1
+so MIDI program/key 0 can also request loading. The JavaScript `noteOn` API
+defaults an omitted bank to 0; when a nonzero bank has no mapping for the
+requested instrument, loading and playback fall back to bank 0.
 All build variants also export `_mid_song_set_channel_effects`,
 `_mid_song_set_channel_reverb`, and `_mid_song_set_channel_chorus`. These
 per-channel APIs are required for MIDI CC91/CC93 playback, live DAW events, and
