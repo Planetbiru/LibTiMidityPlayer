@@ -1,0 +1,1530 @@
+[
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 0,
+    "name": "Acoustic Grand Piano",
+    "filePath": "0/tone/000_Acoustic_Grand_Piano.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 1,
+    "name": "Bright Piano",
+    "filePath": "0/tone/001_Bright_Piano.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 2,
+    "name": "Electric Grand",
+    "filePath": "0/tone/002_Electric_Grand.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 3,
+    "name": "Honky-tonk",
+    "filePath": "0/tone/003_Honky_tonk.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 4,
+    "name": "E.Piano 1",
+    "filePath": "0/tone/004_E_Piano_1.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 5,
+    "name": "E.Piano 2",
+    "filePath": "0/tone/005_E_Piano_2.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 6,
+    "name": "Harpsichord",
+    "filePath": "0/tone/006_Harpsichord.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 7,
+    "name": "Clavinet",
+    "filePath": "0/tone/007_Clavinet.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 8,
+    "name": "Celesta",
+    "filePath": "0/tone/008_Celesta.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 9,
+    "name": "Glockenspiel",
+    "filePath": "0/tone/009_Glockenspiel.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 10,
+    "name": "Music Box",
+    "filePath": "0/tone/010_Music_Box.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 11,
+    "name": "Vibraphone",
+    "filePath": "0/tone/011_Vibraphone.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 12,
+    "name": "Marimba",
+    "filePath": "0/tone/012_Marimba.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 13,
+    "name": "Xylophone",
+    "filePath": "0/tone/013_Xylophone.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 14,
+    "name": "Tubular Bells",
+    "filePath": "0/tone/014_Tubular_Bells.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 15,
+    "name": "Dulcimer",
+    "filePath": "0/tone/015_Dulcimer.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 16,
+    "name": "Drawbar Organ",
+    "filePath": "0/tone/016_Drawbar_Organ.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 17,
+    "name": "Percussive Organ",
+    "filePath": "0/tone/017_Percussive_Organ.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 18,
+    "name": "Rock Organ",
+    "filePath": "0/tone/018_Rock_Organ.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 19,
+    "name": "Church Organ",
+    "filePath": "0/tone/019_Church_Organ.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 20,
+    "name": "Reed Organ",
+    "filePath": "0/tone/020_Reed_Organ.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 21,
+    "name": "Accordion",
+    "filePath": "0/tone/021_Accordion.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 22,
+    "name": "Harmonica",
+    "filePath": "0/tone/022_Harmonica.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 23,
+    "name": "Tango Accordion",
+    "filePath": "0/tone/023_Tango_Accordion.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 24,
+    "name": "Acoustic Nylon Guitar",
+    "filePath": "0/tone/024_Acoustic_Nylon_Guitar.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 25,
+    "name": "Acoustic Steel Guitar",
+    "filePath": "0/tone/025_Acoustic_Steel_Guitar.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 26,
+    "name": "Jazz Guitar",
+    "filePath": "0/tone/026_Jazz_Guitar.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 27,
+    "name": "Electric Clean Guitar",
+    "filePath": "0/tone/027_Electric_Clean_Guitar.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 28,
+    "name": "Muted Guitar",
+    "filePath": "0/tone/028_Muted_Guitar.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 29,
+    "name": "Overdriven Gtr",
+    "filePath": "0/tone/029_Overdriven_Gtr.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 30,
+    "name": "Distortion Gtr",
+    "filePath": "0/tone/030_Distortion_Gtr.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 31,
+    "name": "Harmonics Guitar",
+    "filePath": "0/tone/031_Harmonics_Guitar.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 32,
+    "name": "Acoustic Bass",
+    "filePath": "0/tone/032_Acoustic_Bass.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 33,
+    "name": "Finger Bass",
+    "filePath": "0/tone/033_Finger_Bass.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 34,
+    "name": "Pick Bass",
+    "filePath": "0/tone/034_Pick_Bass.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 35,
+    "name": "Fretless Bass",
+    "filePath": "0/tone/035_Fretless_Bass.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 36,
+    "name": "Slap Bass 1",
+    "filePath": "0/tone/036_Slap_Bass_1.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 37,
+    "name": "Slap Bass 2",
+    "filePath": "0/tone/037_Slap_Bass_2.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 38,
+    "name": "Synth Bass 1",
+    "filePath": "0/tone/038_Synth_Bass_1.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 39,
+    "name": "Synth Bass 2",
+    "filePath": "0/tone/039_Synth_Bass_2.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 40,
+    "name": "Violin",
+    "filePath": "0/tone/040_Violin.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 41,
+    "name": "Viola",
+    "filePath": "0/tone/041_Viola.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 42,
+    "name": "Cello",
+    "filePath": "0/tone/042_Cello.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 43,
+    "name": "Contrabass",
+    "filePath": "0/tone/043_Contrabass.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 44,
+    "name": "Tremolo Str",
+    "filePath": "0/tone/044_Tremolo_Str.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 45,
+    "name": "Pizzicato",
+    "filePath": "0/tone/045_Pizzicato.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 46,
+    "name": "Harp",
+    "filePath": "0/tone/046_Harp.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 47,
+    "name": "Timpani",
+    "filePath": "0/tone/047_Timpani.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 48,
+    "name": "Strings 1",
+    "filePath": "0/tone/048_Strings_1.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 49,
+    "name": "Strings 2",
+    "filePath": "0/tone/049_Strings_2.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 50,
+    "name": "SynthStrings 1",
+    "filePath": "0/tone/050_SynthStrings_1.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 51,
+    "name": "SynthStrings 2",
+    "filePath": "0/tone/051_SynthStrings_2.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 52,
+    "name": "Choir Aahs",
+    "filePath": "0/tone/052_Choir_Aahs.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 53,
+    "name": "Voice Oohs",
+    "filePath": "0/tone/053_Voice_Oohs.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 54,
+    "name": "Synth Voice",
+    "filePath": "0/tone/054_Synth_Voice.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 55,
+    "name": "Orchestra Hit",
+    "filePath": "0/tone/055_Orchestra_Hit.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 56,
+    "name": "Trumpet",
+    "filePath": "0/tone/056_Trumpet.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 57,
+    "name": "Trombone",
+    "filePath": "0/tone/057_Trombone.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 58,
+    "name": "Tuba",
+    "filePath": "0/tone/058_Tuba.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 59,
+    "name": "Muted Trpt",
+    "filePath": "0/tone/059_Muted_Trpt.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 60,
+    "name": "French Horn",
+    "filePath": "0/tone/060_French_Horn.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 61,
+    "name": "Brass Section",
+    "filePath": "0/tone/061_Brass_Section.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 62,
+    "name": "SynthBrass 1",
+    "filePath": "0/tone/062_SynthBrass_1.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 63,
+    "name": "SynthBrass 2",
+    "filePath": "0/tone/063_SynthBrass_2.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 64,
+    "name": "Soprano Sax",
+    "filePath": "0/tone/064_Soprano_Sax.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 65,
+    "name": "Alto Sax",
+    "filePath": "0/tone/065_Alto_Sax.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 66,
+    "name": "Tenor Sax",
+    "filePath": "0/tone/066_Tenor_Sax.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 67,
+    "name": "Bari Sax",
+    "filePath": "0/tone/067_Bari_Sax.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 68,
+    "name": "Oboe",
+    "filePath": "0/tone/068_Oboe.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 69,
+    "name": "English Horn",
+    "filePath": "0/tone/069_English_Horn.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 70,
+    "name": "Bassoon",
+    "filePath": "0/tone/070_Bassoon.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 71,
+    "name": "Clarinet",
+    "filePath": "0/tone/071_Clarinet.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 72,
+    "name": "Piccolo",
+    "filePath": "0/tone/072_Piccolo.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 73,
+    "name": "Flute",
+    "filePath": "0/tone/073_Flute.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 74,
+    "name": "Recorder",
+    "filePath": "0/tone/074_Recorder.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 75,
+    "name": "Pan Flute",
+    "filePath": "0/tone/075_Pan_Flute.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 76,
+    "name": "Blown Bottle",
+    "filePath": "0/tone/076_Blown_Bottle.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 77,
+    "name": "Shakuhachi",
+    "filePath": "0/tone/077_Shakuhachi.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 78,
+    "name": "Whistle",
+    "filePath": "0/tone/078_Whistle.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 79,
+    "name": "Ocarina",
+    "filePath": "0/tone/079_Ocarina.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 80,
+    "name": "Lead (square)",
+    "filePath": "0/tone/080_Lead__square_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 81,
+    "name": "Lead (saw)",
+    "filePath": "0/tone/081_Lead__saw_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 82,
+    "name": "Lead (calliope)",
+    "filePath": "0/tone/082_Lead__calliope_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 83,
+    "name": "Lead (chiff)",
+    "filePath": "0/tone/083_Lead__chiff_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 84,
+    "name": "Lead (charang)",
+    "filePath": "0/tone/084_Lead__charang_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 85,
+    "name": "Lead (voice)",
+    "filePath": "0/tone/085_Lead__voice_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 86,
+    "name": "Lead (fifths)",
+    "filePath": "0/tone/086_Lead__fifths_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 87,
+    "name": "Lead (bass+ld)",
+    "filePath": "0/tone/087_Lead__bass_ld_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 88,
+    "name": "Pad (new age)",
+    "filePath": "0/tone/088_Pad__new_age_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 89,
+    "name": "Pad (warm)",
+    "filePath": "0/tone/089_Pad__warm_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 90,
+    "name": "Pad (polysynth)",
+    "filePath": "0/tone/090_Pad__polysynth_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 91,
+    "name": "Pad (choir)",
+    "filePath": "0/tone/091_Pad__choir_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 92,
+    "name": "Pad (bowed)",
+    "filePath": "0/tone/092_Pad__bowed_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 93,
+    "name": "Pad (metallic)",
+    "filePath": "0/tone/093_Pad__metallic_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 94,
+    "name": "Pad (halo)",
+    "filePath": "0/tone/094_Pad__halo_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 95,
+    "name": "Pad (sweep)",
+    "filePath": "0/tone/095_Pad__sweep_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 96,
+    "name": "FX (rain)",
+    "filePath": "0/tone/096_FX__rain_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 97,
+    "name": "FX (soundtrack)",
+    "filePath": "0/tone/097_FX__soundtrack_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 98,
+    "name": "FX (crystal)",
+    "filePath": "0/tone/098_FX__crystal_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 99,
+    "name": "FX (atmosphere)",
+    "filePath": "0/tone/099_FX__atmosphere_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 100,
+    "name": "FX (brightness)",
+    "filePath": "0/tone/100_FX__brightness_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 101,
+    "name": "FX (goblins)",
+    "filePath": "0/tone/101_FX__goblins_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 102,
+    "name": "FX (echoes)",
+    "filePath": "0/tone/102_FX__echoes_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 103,
+    "name": "FX (sci-fi)",
+    "filePath": "0/tone/103_FX__sci_fi_.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 104,
+    "name": "Sitar",
+    "filePath": "0/tone/104_Sitar.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 105,
+    "name": "Banjo",
+    "filePath": "0/tone/105_Banjo.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 106,
+    "name": "Shamisen",
+    "filePath": "0/tone/106_Shamisen.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 107,
+    "name": "Koto",
+    "filePath": "0/tone/107_Koto.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 108,
+    "name": "Kalimba",
+    "filePath": "0/tone/108_Kalimba.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 109,
+    "name": "Bagpipe",
+    "filePath": "0/tone/109_Bagpipe.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 110,
+    "name": "Fiddle",
+    "filePath": "0/tone/110_Fiddle.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 111,
+    "name": "Shanai",
+    "filePath": "0/tone/111_Shanai.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 112,
+    "name": "Tinkle Bell",
+    "filePath": "0/tone/112_Tinkle_Bell.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 113,
+    "name": "Agogo",
+    "filePath": "0/tone/113_Agogo.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 114,
+    "name": "Steel Drums",
+    "filePath": "0/tone/114_Steel_Drums.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 115,
+    "name": "Woodblock",
+    "filePath": "0/tone/115_Woodblock.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 116,
+    "name": "Taiko Drum",
+    "filePath": "0/tone/116_Taiko_Drum.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 117,
+    "name": "Melodic Tom",
+    "filePath": "0/tone/117_Melodic_Tom.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 118,
+    "name": "Synth Drum",
+    "filePath": "0/tone/118_Synth_Drum.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 119,
+    "name": "Reverse Cymbal",
+    "filePath": "0/tone/119_Reverse_Cymbal.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 120,
+    "name": "Fret Noise",
+    "filePath": "0/tone/120_Fret_Noise.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 121,
+    "name": "Breath Noise",
+    "filePath": "0/tone/121_Breath_Noise.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 122,
+    "name": "Seashore",
+    "filePath": "0/tone/122_Seashore.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 123,
+    "name": "Bird Tweet",
+    "filePath": "0/tone/123_Bird_Tweet.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 124,
+    "name": "Telephone",
+    "filePath": "0/tone/124_Telephone.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 125,
+    "name": "Helicopter",
+    "filePath": "0/tone/125_Helicopter.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 126,
+    "name": "Applause",
+    "filePath": "0/tone/126_Applause.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "tone",
+    "instrument": 127,
+    "name": "Gunshot",
+    "filePath": "0/tone/127_Gunshot.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 25,
+    "name": "Snare Roll",
+    "filePath": "0/drum/025_Snare_Roll.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 26,
+    "name": "Snap",
+    "filePath": "0/drum/026_Snap.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 27,
+    "name": "High Q",
+    "filePath": "0/drum/027_High_Q.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 28,
+    "name": "Slap",
+    "filePath": "0/drum/028_Slap.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 29,
+    "name": "Scratch 1",
+    "filePath": "0/drum/029_Scratch_1.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 30,
+    "name": "Scratch 2",
+    "filePath": "0/drum/030_Scratch_2.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 31,
+    "name": "Sticks",
+    "filePath": "0/drum/031_Sticks.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 32,
+    "name": "Square Click",
+    "filePath": "0/drum/032_Square_Click.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 33,
+    "name": "Metronome Click",
+    "filePath": "0/drum/033_Metronome_Click.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 34,
+    "name": "Metronome Bell",
+    "filePath": "0/drum/034_Metronome_Bell.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 35,
+    "name": "Acoustic Bass Drum",
+    "filePath": "0/drum/035_Acoustic_Bass_Drum.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 36,
+    "name": "Bass Drum 1",
+    "filePath": "0/drum/036_Bass_Drum_1.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 37,
+    "name": "Side Stick",
+    "filePath": "0/drum/037_Side_Stick.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 38,
+    "name": "Acoustic Snare",
+    "filePath": "0/drum/038_Acoustic_Snare.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 39,
+    "name": "Hand Clap",
+    "filePath": "0/drum/039_Hand_Clap.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 40,
+    "name": "Electric Snare",
+    "filePath": "0/drum/040_Electric_Snare.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 41,
+    "name": "Low Floor Tom",
+    "filePath": "0/drum/041_Low_Floor_Tom.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 42,
+    "name": "Closed Hi-Hat",
+    "filePath": "0/drum/042_Closed_Hi_Hat.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 43,
+    "name": "High Floor Tom",
+    "filePath": "0/drum/043_High_Floor_Tom.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 44,
+    "name": "Pedal Hi-Hat",
+    "filePath": "0/drum/044_Pedal_Hi_Hat.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 45,
+    "name": "Low Tom",
+    "filePath": "0/drum/045_Low_Tom.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 46,
+    "name": "Open Hi-Hat",
+    "filePath": "0/drum/046_Open_Hi_Hat.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 47,
+    "name": "Low-Mid Tom",
+    "filePath": "0/drum/047_Low_Mid_Tom.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 48,
+    "name": "Hi-Mid Tom",
+    "filePath": "0/drum/048_Hi_Mid_Tom.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 49,
+    "name": "Crash Cymbal 1",
+    "filePath": "0/drum/049_Crash_Cymbal_1.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 50,
+    "name": "High Tom",
+    "filePath": "0/drum/050_High_Tom.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 51,
+    "name": "Ride Cymbal 1",
+    "filePath": "0/drum/051_Ride_Cymbal_1.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 52,
+    "name": "Chinese Cymbal",
+    "filePath": "0/drum/052_Chinese_Cymbal.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 53,
+    "name": "Ride Bell",
+    "filePath": "0/drum/053_Ride_Bell.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 54,
+    "name": "Tambourine",
+    "filePath": "0/drum/054_Tambourine.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 55,
+    "name": "Splash Cymbal",
+    "filePath": "0/drum/055_Splash_Cymbal.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 56,
+    "name": "Cowbell",
+    "filePath": "0/drum/056_Cowbell.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 57,
+    "name": "Crash Cymbal 2",
+    "filePath": "0/drum/057_Crash_Cymbal_2.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 58,
+    "name": "Vibraslap",
+    "filePath": "0/drum/058_Vibraslap.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 59,
+    "name": "Ride Cymbal 2",
+    "filePath": "0/drum/059_Ride_Cymbal_2.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 60,
+    "name": "Hi Bongo",
+    "filePath": "0/drum/060_Hi_Bongo.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 61,
+    "name": "Low Bongo",
+    "filePath": "0/drum/061_Low_Bongo.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 62,
+    "name": "Mute Hi Conga",
+    "filePath": "0/drum/062_Mute_Hi_Conga.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 63,
+    "name": "Open Hi Conga",
+    "filePath": "0/drum/063_Open_Hi_Conga.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 64,
+    "name": "Low Conga",
+    "filePath": "0/drum/064_Low_Conga.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 65,
+    "name": "High Timbale",
+    "filePath": "0/drum/065_High_Timbale.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 66,
+    "name": "Low Timbale",
+    "filePath": "0/drum/066_Low_Timbale.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 67,
+    "name": "High Agogo",
+    "filePath": "0/drum/067_High_Agogo.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 68,
+    "name": "Low Agogo",
+    "filePath": "0/drum/068_Low_Agogo.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 69,
+    "name": "Cabasa",
+    "filePath": "0/drum/069_Cabasa.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 70,
+    "name": "Maracas",
+    "filePath": "0/drum/070_Maracas.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 71,
+    "name": "Short Whistle",
+    "filePath": "0/drum/071_Short_Whistle.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 72,
+    "name": "Long Whistle",
+    "filePath": "0/drum/072_Long_Whistle.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 73,
+    "name": "Short Guiro",
+    "filePath": "0/drum/073_Short_Guiro.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 74,
+    "name": "Long Guiro",
+    "filePath": "0/drum/074_Long_Guiro.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 75,
+    "name": "Claves",
+    "filePath": "0/drum/075_Claves.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 76,
+    "name": "Hi Wood Block",
+    "filePath": "0/drum/076_Hi_Wood_Block.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 77,
+    "name": "Low Wood Block",
+    "filePath": "0/drum/077_Low_Wood_Block.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 78,
+    "name": "Mute Cuica",
+    "filePath": "0/drum/078_Mute_Cuica.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 79,
+    "name": "Open Cuica",
+    "filePath": "0/drum/079_Open_Cuica.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 80,
+    "name": "Mute Triangle",
+    "filePath": "0/drum/080_Mute_Triangle.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 81,
+    "name": "Open Triangle",
+    "filePath": "0/drum/081_Open_Triangle.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 82,
+    "name": "Shaker",
+    "filePath": "0/drum/082_Shaker.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 83,
+    "name": "Open Cuica 2",
+    "filePath": "0/drum/083_Open_Cuica_2.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 84,
+    "name": "Bell Tree",
+    "filePath": "0/drum/084_Bell_Tree.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 85,
+    "name": "Castanets",
+    "filePath": "0/drum/085_Castanets.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 86,
+    "name": "Mute Surdo",
+    "filePath": "0/drum/086_Mute_Surdo.pat"
+  },
+  {
+    "bank": 0,
+    "bankName": "General MIDI",
+    "type": "drum",
+    "instrument": 87,
+    "name": "Open Surdo",
+    "filePath": "0/drum/087_Open_Surdo.pat"
+  }
+]
