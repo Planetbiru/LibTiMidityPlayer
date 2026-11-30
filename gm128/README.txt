@@ -3,12 +3,16 @@ GUS Patch Generator — Output Package
 
 Sample rate : 22050 Hz
 Format      : Gravis Ultrasound Patch (.pat, 16-bit signed PCM, little-endian)
+PAT files   : 191
 
 Package contents:
   timidity.cfg   TiMidity++ configuration
+  manifest.json  Bank, type, instrument, and file-path details
   README.txt     This file
-  melodic/       128 GM program patches (000–127)
-  drums/         63 drum kit patches (notes 25–87)
+  <bank>/        Bank-specific patch folders:
+  0/
+    tone/  128 melodic patches
+    drum/  63 drum patches
 
 ─── Usage with TiMidity++ ─────────────────
   1. Extract the entire ZIP into one folder.
@@ -23,18 +27,14 @@ Package contents:
         timidity -c timidity.cfg -Ov -o out.ogg song.mid
 
 ─── Usage with WildMIDI ───────────────────
-  WildMIDI automatically reads the "wildmidi/" folder:
-    wildmidi/         → rename melodic/, then rename each
-                        file to program number (000.pat …)
-    wildmidi/perc/    → rename drums/, file name = note number
-                        (35.pat … 81.pat)
+  Select a bank folder, then copy its tone/ or drum/ files
+  into the corresponding WildMIDI folders as required.
 
 ─── Usage with DOSBox ─────────────────────
   Set the ULTRASND environment variable to the patch folder:
     ULTRASND=240,1,1,3,3
-  Place .pat files in:
-    <ULTRASND>\MELODIC\<program>.pat   (e.g. 0.pat, 1.pat)
-    <ULTRASND>\DRUMS\STANDARD\<note>.pat (e.g. 35.pat)
+  Copy the selected bank’s tone/ and drum/ files into the
+  matching ULTRASND melodic and drum-set directories.
 
 ─── Technical notes ───────────────────────
   - All patches are generated purely from JavaScript oscillators.
