@@ -38,6 +38,8 @@ if errorlevel 1 goto :build_failed
 copy /Y "..\js-bindings\libtimidity.wasm.wasm" "%~dp0libtimidity.wasm.wasm" >nul
 if errorlevel 1 goto :build_failed
 
+echo Build completed successfully.
+
 cd /d "%~dp0"
 exit /b 0
 
