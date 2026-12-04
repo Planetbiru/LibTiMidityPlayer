@@ -83,6 +83,12 @@ class TimidityPlayer {
         this.audioBufferCapacity = 0;
         this.songPtr = 0; // Pointer to the C MidSong object
         this.realtimeSongPtr = 0;
+        this.transposeSettings = {
+            semitones: 0,
+            bassReserveEnabled: false,
+            bassInstruments: [32, 33, 34, 35, 36, 37, 38, 39],
+            bassRange: [28, 55]
+        };
         this.eventCallbackPtr = 0;
         this.resetEngineBeforeNextLoad = false;
         this.isShuttingDown = false;
@@ -195,6 +201,12 @@ class TimidityPlayer {
             startSong: cwrap('mid_song_start', null, ['number']),
             setEventCallback: cwrap('mid_song_set_event_callback', null, ['number', 'number']),
             setTranspose: cwrap('mid_song_set_transpose', null, ['number', 'number']),
+            setBassReserve: typeof this.Module._mid_song_set_bass_reserve === 'function'
+                ? cwrap('mid_song_set_bass_reserve', null, ['number', 'number', 'number', 'number'])
+                : null,
+            setBassInstrument: typeof this.Module._mid_song_set_bass_instrument === 'function'
+                ? cwrap('mid_song_set_bass_instrument', null, ['number', 'number', 'number'])
+                : null,
             setChannelMute: cwrap('mid_song_set_channel_mute', null, ['number', 'number', 'number']),
             setTrackMute: cwrap('mid_song_set_track_mute', null, ['number', 'number', 'number']),
             panic: cwrap('mid_song_panic', null, ['number']),
@@ -965,6 +977,7 @@ class TimidityPlayer {
 
         if (this.realtimeSongPtr !== 0) {
             try {
+                this._applyTransposeSettings(this.realtimeSongPtr);
                 this.c.startSong(this.realtimeSongPtr);
                 this._applyChannelEffectsToSong(this.realtimeSongPtr);
             } catch (error) {
@@ -1138,6 +1151,9 @@ class TimidityPlayer {
                     this.c.seekStream(streamPtr, 0, 0); // Rewind stream to beginning
                     this.lastDebugMessage = '';
                     this.songPtr = this.c.loadSong(streamPtr, optionsPtr); // Load song
+                    if (this.songPtr !== 0) {
+                        this._applyTransposeSettings(this.songPtr);
+                    }
 
                     // Build tempo map for accurate goTo(ticks) functionality.
                     try {
@@ -1334,16 +1350,55 @@ class TimidityPlayer {
     }
 
     /**
-     * Set the global pitch transpose in semitones (-12 to +12).
+     * Set global pitch transpose and optionally keep selected bass programs in range.
      * @param {number} semitones - The number of semitones to transpose.
+     * @param {Object} [options={}] - Bass range reservation options.
      */
-    setTranspose(semitones) {
+    setTranspose(semitones, options = {}) {
+        const bassReserveEnabled = options.bassReserveEnabled ?? false;
+        const bassInstruments = options.bassInstruments ?? [32, 33, 34, 35, 36, 37, 38, 39];
+        const bassRange = options.bassRange ?? [28, 55];
+
+        if (typeof bassReserveEnabled !== 'boolean') {
+            throw new TypeError('options.bassReserveEnabled must be a boolean.');
+        }
+        if (!Array.isArray(bassInstruments) ||
+            bassInstruments.some(program => !Number.isInteger(program) || program < 0 || program > 127)) {
+            throw new RangeError('options.bassInstruments must be an array of MIDI programs from 0 to 127.');
+        }
+        if (!Array.isArray(bassRange) || bassRange.length !== 2 ||
+            !Number.isInteger(bassRange[0]) || !Number.isInteger(bassRange[1]) ||
+            bassRange[0] < 0 || bassRange[1] > 127 ||
+            bassRange[1] - bassRange[0] < 11) {
+            throw new RangeError('options.bassRange must be [min, max] MIDI pitches spanning at least 11 semitones.');
+        }
+        if (bassReserveEnabled && (!this.c.setBassReserve || !this.c.setBassInstrument)) {
+            throw new Error('Bass reserve requires a LibTiMidity build that exports bass reserve support. Rebuild the C core with build.bat.');
+        }
+
+        this.transposeSettings = {
+            semitones,
+            bassReserveEnabled,
+            bassInstruments: [...new Set(bassInstruments)],
+            bassRange: [...bassRange]
+        };
         if (this.songPtr !== 0) {
-            this.c.setTranspose(this.songPtr, semitones);
+            this._applyTransposeSettings(this.songPtr);
         }
         if (this.realtimeSongPtr !== 0) {
-            this.c.setTranspose(this.realtimeSongPtr, semitones);
+            this._applyTransposeSettings(this.realtimeSongPtr);
         }
+    }
+
+    _applyTransposeSettings(songPtr) {
+        const { semitones, bassReserveEnabled, bassInstruments, bassRange } = this.transposeSettings;
+        if (this.c.setBassReserve && this.c.setBassInstrument) {
+            for (let program = 0; program < 128; program++) {
+                this.c.setBassInstrument(songPtr, program, bassInstruments.includes(program) ? 1 : 0);
+            }
+            this.c.setBassReserve(songPtr, bassReserveEnabled ? 1 : 0, bassRange[0], bassRange[1]);
+        }
+        this.c.setTranspose(songPtr, semitones);
     }
 
     /**
@@ -2087,6 +2142,8 @@ class TimidityPlayer {
             this.emit('onError', "Failed to prepare song for rendering.");
             return null;
         }
+
+        this._applyTransposeSettings(renderSongPtr);
 
         // Apply soloTrack if specified (mute all except the soloed track)
         if (soloTrack >= 0) {

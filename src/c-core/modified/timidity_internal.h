@@ -177,7 +177,7 @@ struct _MidBiquadState
 typedef struct _MidVoice MidVoice;
 struct _MidVoice
 {
-  uint8 status, channel, note, velocity;
+  uint8 status, channel, note, velocity, program;
   uint16 track;
   MidSample *sample;
   sint32
@@ -282,6 +282,10 @@ struct _MidSong
   sint32 groomed_event_count;
   char *meta_data[MID_META_MAX];
   sint32 transpose_semitones;
+  uint8 bass_instruments[128];
+  sint32 bass_reserve_enabled;
+  sint32 bass_range_min;
+  sint32 bass_range_max;
   uint16 channel_mute;
   uint8 track_mute[256];
   int current_track;

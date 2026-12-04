@@ -138,6 +138,28 @@ player.noteOff(0, 60);
 player.sendEvent(256, 0, bendValue);
 ```
 
+### Bass-aware Transpose
+
+`setTranspose()` can optionally keep bass instruments in a pitch register by
+shifting out-of-range bass notes in octave steps. This applies to MIDI file
+playback, real-time `noteOn` events, offline renders, and stem exports, and
+updates bass notes that are already sounding. Bass reservation is disabled by
+default.
+
+```javascript
+player.setTranspose(12, {
+    bassReserveEnabled: true,
+    bassInstruments: [32, 33, 34, 35, 36, 37, 38, 39],
+    bassRange: [28, 55]
+});
+```
+
+`bassInstruments` contains zero-based General MIDI program numbers and defaults
+to programs 32–39. `bassRange` is an inclusive `[minimum, maximum]` MIDI pitch
+range; the suggested default `[28, 55]` corresponds to E1–G3. Set
+`bassReserveEnabled` to `false` (the default) to retain standard transpose
+behavior.
+
 ## Documentation
 Please refer to the JSDoc comments within `timidity-player.js` for an exhaustive list of methods and events. For a detailed list of changes made to the C Core, read `CHANGELOG.md`.
 

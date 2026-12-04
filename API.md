@@ -499,10 +499,14 @@ player.sendEvent(player.ME_RESONANCE, 0, 96); // ME_RESONANCE is an internal eve
 
 MIDI CC71/CC74/CC31/CC91/CC93 events in a file are honored by both realtime playback and offline rendering. Per-channel DSP runs before channel signals are summed into the output mix; the native renderer includes the effect tail in its PCM output.
 
-### `setTranspose(semitones)`
-Sets the global pitch transpose.
+### `setTranspose(semitones, options = {})`
+Sets the global pitch transpose, optionally folding selected bass instruments by octaves to keep them in the configured pitch range. The same settings apply to MIDI playback, real-time `noteOn` events, offline rendering, and stem exports.
 - **Parameters:**
   - `semitones` *(number)*: The number of semitones to shift (-12 to +12).
+  - `options` *(Object)*: Optional bass reservation settings.
+    - `options.bassInstruments` *(number[])*: MIDI program numbers considered bass instruments. Default: `[32, 33, 34, 35, 36, 37, 38, 39]` (GM bass programs).
+    - `options.bassReserveEnabled` *(boolean)*: Enable octave folding when a transposed bass note falls outside `bassRange`. Default: `false`.
+    - `options.bassRange` *([number, number])*: Inclusive minimum and maximum MIDI pitches. Default: `[28, 55]` (E1–G3), a suggested bass-register range. The range must span at least 11 semitones.
 
 ### `setChannelMute(channel, mute)`
 Mutes or unmutes a specific MIDI channel.

@@ -3,7 +3,7 @@ GUS Patch Generator — Output Package
 
 Sample rate : 22050 Hz
 Format      : Gravis Ultrasound Patch (.pat, 16-bit signed PCM, little-endian)
-PAT files   : 191
+PAT files   : 195
 
 Package contents:
   timidity.cfg   TiMidity++ configuration
@@ -13,6 +13,14 @@ Package contents:
   0/
     tone/  128 melodic patches
     drum/  63 drum patches
+  1/
+    tone/  1 melodic patches
+  2/
+    tone/  1 melodic patches
+  3/
+    tone/  1 melodic patches
+  4/
+    tone/  1 melodic patches
 
 ─── Usage with TiMidity++ ─────────────────
   1. Extract the entire ZIP into one folder.

@@ -749,6 +749,41 @@ static void recompute_freq(MidSong *song, int v)
   song->voice[v].sample_increment = (sint32)(a);
 }
 
+static int transpose_note(MidSong *song, int channel, int program, int note)
+{
+  if (song->transpose_semitones != 0) {
+    note += song->transpose_semitones;
+    if (!ISDRUMCHANNEL(song, channel) && song->bass_reserve_enabled &&
+        program >= 0 && program < 128 && song->bass_instruments[program]) {
+      while (note > song->bass_range_max)
+        note -= 12;
+      while (note < song->bass_range_min)
+        note += 12;
+    } else {
+      if (note < 0) note = 0;
+      if (note > 127) note = 127;
+    }
+  }
+  return note;
+}
+
+static void refresh_active_bass_voices(MidSong *song)
+{
+  int i = song->voices;
+
+  while (i--) {
+    MidVoice *voice = &song->voice[i];
+    if ((voice->status == VOICE_ON || voice->status == VOICE_SUSTAINED) &&
+        !ISDRUMCHANNEL(song, voice->channel) && voice->program < 128 &&
+        song->bass_instruments[voice->program] &&
+        !voice->sample->note_to_use) {
+      int note = transpose_note(song, voice->channel, voice->program, voice->note);
+      voice->orig_frequency = freq_table[note & 0x7F];
+      recompute_freq(song, i);
+    }
+  }
+}
+
 static void recompute_amp(MidSong *song, int v)
 {
   sint32 tempamp;
@@ -866,12 +901,8 @@ static void start_note(MidSong *song, MidEvent *e, int i)
       if (ip->sample->note_to_use) /* Fixed-pitch instrument? */
 	song->voice[i].orig_frequency = freq_table[(int)(ip->sample->note_to_use)];
       else {
-        int note = e->a;
-        if (song->transpose_semitones != 0) {
-          note += song->transpose_semitones;
-          if (note < 0) note = 0;
-          if (note > 127) note = 127;
-        }
+        int note = transpose_note(song, e->channel,
+                                  song->channel[e->channel].program, e->a);
 	song->voice[i].orig_frequency = freq_table[note & 0x7F];
       }
       select_sample(song, i, ip);
@@ -879,6 +910,7 @@ static void start_note(MidSong *song, MidEvent *e, int i)
 
   song->voice[i].status = VOICE_ON;
   song->voice[i].channel = e->channel;
+  song->voice[i].program = song->channel[e->channel].program;
   song->voice[i].track = e->track;
   song->voice[i].note = e->a;
   song->voice[i].velocity = e->b;
@@ -1702,6 +1734,25 @@ void mid_song_set_transpose(MidSong *song, int semitones)
 {
   if (song) {
     song->transpose_semitones = semitones;
+    refresh_active_bass_voices(song);
+  }
+}
+
+void mid_song_set_bass_reserve(MidSong *song, int enabled, int range_min, int range_max)
+{
+  if (song && range_min >= 0 && range_max <= 127 && range_min <= range_max &&
+      range_max - range_min >= 11) {
+    song->bass_reserve_enabled = enabled != 0;
+    song->bass_range_min = range_min;
+    song->bass_range_max = range_max;
+    refresh_active_bass_voices(song);
+  }
+}
+
+void mid_song_set_bass_instrument(MidSong *song, int program, int enabled)
+{
+  if (song && program >= 0 && program < 128) {
+    song->bass_instruments[program] = enabled != 0;
   }
 }
 

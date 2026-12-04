@@ -326,6 +326,11 @@ extern "C" {
  */
   TIMI_EXPORT extern void mid_song_set_transpose(MidSong *song, int semitones);
 
+/* Configure octave-folding for selected bass programs.
+ */
+  TIMI_EXPORT extern void mid_song_set_bass_reserve(MidSong *song, int enabled, int range_min, int range_max);
+  TIMI_EXPORT extern void mid_song_set_bass_instrument(MidSong *song, int program, int enabled);
+
 /* Mute or unmute a specific channel (0-15)
  */
   TIMI_EXPORT extern void mid_song_set_channel_mute(MidSong *song, int channel, int mute);
