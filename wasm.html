@@ -1863,6 +1863,10 @@
                     <label for="transpose">Transpose:</label>
                     <input type="range" id="transpose" min="-12" max="12" value="0" style="width: 100px;">
                     <span id="transposeValue">0</span>
+                    <label for="bassReserve" title="Keep GM bass programs 32–39 in the E1–G3 pitch range.">
+                        <input type="checkbox" id="bassReserve">
+                        Bass reserve
+                    </label>
                 </div>
                 <div class="master-volume-control">
                     <label for="masterVolume">Volume:</label>
@@ -2254,6 +2258,7 @@
             const mixerSyncToggle = document.getElementById("mixerSyncToggle");
             const transposeEl = document.getElementById("transpose");
             const transposeValueEl = document.getElementById("transposeValue");
+            const bassReserveEl = document.getElementById("bassReserve");
             const masterVolumeEl = document.getElementById("masterVolume");
             const masterVolumeValueEl = document.getElementById("masterVolumeValue");
 
@@ -2480,13 +2485,14 @@
                 if (player) player.panic();
             };
 
-            transposeEl.oninput = (e) => {
-                const val = parseInt(e.target.value, 10);
+            const updateTranspose = (val = Number(transposeEl.value)) => {
                 transposeValueEl.textContent = (val > 0 ? "+" : "") + val;
                 if (player) {
-                    player.setTranspose(val);
+                    player.setTranspose(val, { bassReserveEnabled: bassReserveEl.checked });
                 }
             };
+            transposeEl.addEventListener('input', () => updateTranspose(Number(transposeEl.value)));
+            bassReserveEl.addEventListener('change', () => updateTranspose(Number(transposeEl.value)));
             const midiFileEl = document.getElementById("midiFile");
             const noteOnBtn = document.getElementById("noteOn");
             const noteOffBtn = document.getElementById("noteOff");
@@ -2575,6 +2581,7 @@
             }
             player.setGraphicEqualizer(equalizerEnabled.checked);
             player.on('onInit', () => {
+                updateTranspose(Number(transposeEl.value));
                 player.setMasterVolume(Number(masterVolumeEl.value) / 100);
                 drumPadButtons.forEach((button) => {
                     button.disabled = false;
