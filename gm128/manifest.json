@@ -1526,5 +1526,37 @@
     "instrument": 87,
     "name": "Open Surdo",
     "filePath": "0/drum/087_Open_Surdo.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Variation 1",
+    "type": "tone",
+    "instrument": 30,
+    "name": "Blues Grit",
+    "filePath": "1/tone/030_Blues_Grit.pat"
+  },
+  {
+    "bank": 2,
+    "bankName": "Variation 2",
+    "type": "tone",
+    "instrument": 30,
+    "name": "Fuzz Distortion",
+    "filePath": "2/tone/030_Fuzz_Distortion.pat"
+  },
+  {
+    "bank": 3,
+    "bankName": "Variation 3",
+    "type": "tone",
+    "instrument": 30,
+    "name": "Hard Distortion",
+    "filePath": "3/tone/030_Hard_Distortion.pat"
+  },
+  {
+    "bank": 4,
+    "bankName": "Variation 4",
+    "type": "tone",
+    "instrument": 30,
+    "name": "Tube Drive",
+    "filePath": "4/tone/030_Tube_Drive.pat"
   }
 ]
