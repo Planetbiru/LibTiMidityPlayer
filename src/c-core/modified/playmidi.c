@@ -86,6 +86,64 @@ static void clear_channel_effect_buffers(MidSong *song, int channel,
                                          int clear_reverb, int clear_chorus);
 static sint32 effect_tail_limit(MidSong *song, int channel);
 static void refresh_effect_tail_remaining(MidSong *song);
+static void adjust_panning_channel(MidSong *song, int channel);
+static void update_voice_panning(MidSong *song, int voice_index);
+
+#define PAN_OVERRIDE_USE_CONFIG -2
+
+static int configured_instrument_pan(MidSong *song, int channel, int note)
+{
+  int is_drum = ISDRUMCHANNEL(song, channel);
+  int bank_number = song->channel[channel].bank;
+  int instrument = is_drum ? note : song->channel[channel].program;
+  if (instrument < 0 || instrument >= 128)
+    return -1;
+  MidToneBank *bank = is_drum
+    ? ((bank_number >= 0 && bank_number < 128) ? song->drumset[bank_number] : NULL)
+    : ((bank_number >= 0 && bank_number < 128) ? song->tonebank[bank_number] : NULL);
+
+  if ((!bank || !bank->tone[instrument].name) && bank_number != 0)
+    bank = is_drum ? song->drumset[0] : song->tonebank[0];
+  if (!bank)
+    return -1;
+  return bank->tone[instrument].pan;
+}
+
+static int clamp_panning(int panning)
+{
+  if (panning < 0)
+    return 0;
+  if (panning > 127)
+    return 127;
+  return panning;
+}
+
+static int voice_panning(MidSong *song, int channel, MidVoice *voice)
+{
+  int channel_pan = song->channel[channel].panning;
+  int pan_override = -1;
+  if (voice->instrument_bank < 128)
+  {
+    if (ISDRUMCHANNEL(song, channel))
+      pan_override = song->drum_pan_override[voice->instrument_bank][voice->note];
+    else if (voice->program < 128)
+      pan_override = song->melody_pan_override[voice->instrument_bank][voice->program];
+  }
+
+  if (pan_override >= 0 || pan_override == PAN_OVERRIDE_USE_CONFIG ||
+      song->instrument_panning)
+  {
+    int instrument_pan = pan_override >= 0
+      ? pan_override
+      : (voice->instrument_pan >= 0 ? voice->instrument_pan : 64);
+    if (channel_pan == NO_PANNING)
+      channel_pan = 64;
+    return clamp_panning(instrument_pan + channel_pan - 64);
+  }
+  if (channel_pan != NO_PANNING)
+    return channel_pan;
+  return voice->sample->panning;
+}
 
 /* Process the Reset All Controllers event */
 static void reset_controllers(MidSong *song, int c)
@@ -911,6 +969,7 @@ static void start_note(MidSong *song, MidEvent *e, int i)
   song->voice[i].status = VOICE_ON;
   song->voice[i].channel = e->channel;
   song->voice[i].program = song->channel[e->channel].program;
+  song->voice[i].instrument_bank = song->channel[e->channel].bank;
   song->voice[i].track = e->track;
   song->voice[i].note = e->a;
   song->voice[i].velocity = e->b;
@@ -930,10 +989,9 @@ static void start_note(MidSong *song, MidEvent *e, int i)
   for (j=0; j<MID_VIBRATO_SAMPLE_INCREMENTS; j++)
     song->voice[i].vibrato_sample_increment[j] = 0;
 
-  if (song->channel[e->channel].panning != NO_PANNING)
-    song->voice[i].panning = song->channel[e->channel].panning;
-  else
-    song->voice[i].panning = song->voice[i].sample->panning;
+  song->voice[i].instrument_pan =
+    configured_instrument_pan(song, e->channel, e->a);
+  song->voice[i].panning = voice_panning(song, e->channel, &song->voice[i]);
 
   recompute_freq(song, i);
   recompute_amp(song, i);
@@ -1149,38 +1207,48 @@ static void adjust_volume(MidSong *song)
 static void adjust_panning(MidSong *song)
 {
   int c = song->current_event->channel;
+  adjust_panning_channel(song, c);
+}
+
+static void adjust_panning_channel(MidSong *song, int c)
+{
   int i = song->voices;
 
   while (i--)
     if (song->voice[i].channel == c &&
 	song->voice[i].status != VOICE_FREE &&
 	song->voice[i].status != VOICE_DIE)
-      {
-	switch (song->voice[i].panned)
-	  {
-	  case PANNED_CENTER:
-	    song->voice[i].right_mix = song->voice[i].left_mix;
-	    break;
-	  case PANNED_LEFT:
-	    song->voice[i].right_mix = 0;
-	    break;
-	  case PANNED_RIGHT:
-	    song->voice[i].right_mix = song->voice[i].left_mix;
-	    song->voice[i].left_mix = 0;
-	    break;
-	  }
-	song->voice[i].panned = PANNED_MYSTERY;
-	song->voice[i].panning = song->channel[c].panning;
-	song->voice[i].pan_ramp_remaining = song->rate * 3 / 20;
-	if (song->voice[i].pan_ramp_remaining < 1)
-	  song->voice[i].pan_ramp_remaining = 1;
-	song->voice[i].pan_ramp_duration =
-	  song->voice[i].pan_ramp_remaining;
-	song->voice[i].left_mix_start = song->voice[i].left_mix;
-	song->voice[i].right_mix_start = song->voice[i].right_mix;
-	recompute_amp(song, i);
-	apply_envelope_to_amp(song, i);
-      }
+      update_voice_panning(song, i);
+}
+
+static void update_voice_panning(MidSong *song, int voice_index)
+{
+  MidVoice *voice = &song->voice[voice_index];
+  int channel = voice->channel;
+
+  switch (voice->panned)
+  {
+  case PANNED_CENTER:
+    voice->right_mix = voice->left_mix;
+    break;
+  case PANNED_LEFT:
+    voice->right_mix = 0;
+    break;
+  case PANNED_RIGHT:
+    voice->right_mix = voice->left_mix;
+    voice->left_mix = 0;
+    break;
+  }
+  voice->panned = PANNED_MYSTERY;
+  voice->panning = voice_panning(song, channel, voice);
+  voice->pan_ramp_remaining = song->rate * 3 / 20;
+  if (voice->pan_ramp_remaining < 1)
+    voice->pan_ramp_remaining = 1;
+  voice->pan_ramp_duration = voice->pan_ramp_remaining;
+  voice->left_mix_start = voice->left_mix;
+  voice->right_mix_start = voice->right_mix;
+  recompute_amp(song, voice_index);
+  apply_envelope_to_amp(song, voice_index);
 }
 
 static void seek_forward(MidSong *song, sint32 until_time)
@@ -1513,6 +1581,76 @@ void mid_song_force_mono_pan(MidSong *song)
       song->events[i].a = 64;
     }
   }
+}
+
+void mid_song_set_instrument_panning(MidSong *song, int enabled)
+{
+  int channel;
+  if (!song)
+    return;
+  song->instrument_panning = enabled != 0;
+  for (channel = 0; channel < 16; channel++)
+    adjust_panning_channel(song, channel);
+}
+
+static int valid_pan_target(MidSong *song, int bank, int instrument)
+{
+  return song && bank >= 0 && bank < 128 &&
+         instrument >= 0 && instrument < 128;
+}
+
+static void update_instrument_voices(MidSong *song, int is_drum,
+                                     int bank, int instrument)
+{
+  int i = song->voices;
+  while (i--)
+  {
+    MidVoice *voice = &song->voice[i];
+    if (voice->status == VOICE_FREE || voice->status == VOICE_DIE ||
+        voice->instrument_bank != bank ||
+        !!ISDRUMCHANNEL(song, voice->channel) != is_drum)
+      continue;
+    if ((is_drum && voice->note != instrument) ||
+        (!is_drum && voice->program != instrument))
+      continue;
+    update_voice_panning(song, i);
+  }
+}
+
+int mid_song_set_melody_panning(MidSong *song, int bank, int program, int pan)
+{
+  if (!valid_pan_target(song, bank, program) || pan < 0 || pan > 127)
+    return -1;
+  song->melody_pan_override[bank][program] = (sint8)pan;
+  update_instrument_voices(song, 0, bank, program);
+  return 0;
+}
+
+int mid_song_reset_melody_panning(MidSong *song, int bank, int program)
+{
+  if (!valid_pan_target(song, bank, program))
+    return -1;
+  song->melody_pan_override[bank][program] = PAN_OVERRIDE_USE_CONFIG;
+  update_instrument_voices(song, 0, bank, program);
+  return 0;
+}
+
+int mid_song_set_drum_panning(MidSong *song, int bank, int note, int pan)
+{
+  if (!valid_pan_target(song, bank, note) || pan < 0 || pan > 127)
+    return -1;
+  song->drum_pan_override[bank][note] = (sint8)pan;
+  update_instrument_voices(song, 1, bank, note);
+  return 0;
+}
+
+int mid_song_reset_drum_panning(MidSong *song, int bank, int note)
+{
+  if (!valid_pan_target(song, bank, note))
+    return -1;
+  song->drum_pan_override[bank][note] = PAN_OVERRIDE_USE_CONFIG;
+  update_instrument_voices(song, 1, bank, note);
+  return 0;
 }
 
 uint32 mid_song_get_time(MidSong *song)

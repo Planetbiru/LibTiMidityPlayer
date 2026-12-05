@@ -54,6 +54,12 @@ MidDebugMsgCallback global_debug_msg_callback = NULL;
 
 static MidToneBank *master_tonebank[128], *master_drumset[128];
 
+static void init_pan_overrides(MidSong *song)
+{
+  memset(song->melody_pan_override, -1, sizeof(song->melody_pan_override));
+  memset(song->drum_pan_override, -1, sizeof(song->drum_pan_override));
+}
+
 static char def_instr_name[256] = "";
 
 #define MAXWORDS 10
@@ -371,17 +377,22 @@ static int read_config_file(const char *name, int rcf_count)
 	  bank->tone[i].note=k;
 	}
 	else if (!strcmp(w[j], "pan")) {
+	  char *end;
+	  long pan_value;
 	  if (!strcmp(cp, "center"))
 	    k=64;
 	  else if (!strcmp(cp, "left"))
 	    k=0;
 	  else if (!strcmp(cp, "right"))
 	    k=127;
-	  else
-	    k=((atoi(cp)+100) * 100) / 157;
-	  if ((k<0 || k>127) || (k==0 && *cp!='-' && (*cp < '0' || *cp > '9'))) {
-	    DEBUG_MSG("%s: line %d: panning must be left, right, center, or between -100 and 100\n", name, line);
-	    goto fail;
+	  else {
+	    pan_value = strtol(cp, &end, 10);
+	    if (*cp == '\0' || *end != '\0' ||
+		pan_value < -100 || pan_value > 127) {
+	      DEBUG_MSG("%s: line %d: panning must be left, right, center, or between 0 and 127 (negative values -100 to -1 are also accepted)\n", name, line);
+	      goto fail;
+	    }
+	    k = pan_value < 0 ? ((pan_value + 100) * 100) / 157 : (int)pan_value;
 	  }
 	  bank->tone[i].pan=k;
 	}
@@ -513,6 +524,7 @@ static void do_song_load(MidIStream *stream, MidSongOptions *options, MidSong **
   /* Allocate memory for the song */
   song = (MidSong *)timi_calloc(1, sizeof(MidSong));
   if (!song) return;
+  init_pan_overrides(song);
 
   for (i = 0; i < 128; i++) {
     if (master_tonebank[i]) {
@@ -795,6 +807,7 @@ char *mid_song_get_required_patches(MidIStream *stream)
   /* Allocate a temporary song structure for analysis */
   song = (MidSong *)timi_calloc(1, sizeof(MidSong));
   if (!song) return NULL;
+  init_pan_overrides(song);
 
   /* This is the crucial part: Initialize drumchannels for the analysis. */
   song->drumchannels = DEFAULT_DRUMCHANNELS;

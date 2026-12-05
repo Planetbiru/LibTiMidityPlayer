@@ -124,6 +124,11 @@ Creates a new instance of the TimidityPlayer.
     - `options.instrumentLoader` *(Function)*: Optional patch provider. Called as
       `instrumentLoader(bank, isDrum, program, file)` and must return GUS patch data
       as a `Uint8Array`, `ArrayBuffer`, typed-array view, or `Blob`. It can be async.
+    - `options.instrumentPanning` *(boolean)*: Apply per-instrument `pan=...`
+      settings in `timidity.cfg` (`0` to `127`, with `64` as center), offset by MIDI
+      channel panning relative to center (`64`). Defaults to `false`; can also be toggled with
+      `setInstrumentPanning(enabled)`. Instruments without an explicit configured
+      pan are centered when this option is enabled.
     - `options.memoryLimitMB` *(number)*: Optional maximum memory for C-core
       allocations, in MiB. `0` means unlimited. The limit must be between 0 and
       4095.999 MiB and cannot be lower than memory already allocated by the C core.
@@ -507,6 +512,52 @@ Sets the global pitch transpose, optionally folding selected bass instruments by
     - `options.bassInstruments` *(number[])*: MIDI program numbers considered bass instruments. Default: `[32, 33, 34, 35, 36, 37, 38, 39]` (GM bass programs).
     - `options.bassReserveEnabled` *(boolean)*: Enable octave folding when a transposed bass note falls outside `bassRange`. Default: `false`.
     - `options.bassRange` *([number, number])*: Inclusive minimum and maximum MIDI pitches. Default: `[28, 55]` (E1–G3), a suggested bass-register range. The range must span at least 11 semitones.
+
+### `setInstrumentPanning(enabled)`
+Enables or disables panning from the `pan=...` setting on individual instrument
+entries in `timidity.cfg`. When enabled, each configured pan is offset by the
+MIDI channel pan relative to center (64), so channel 10 drum panning follows
+channel pan changes. Instruments without an explicit `pan` setting use center
+(`64`) as their base pan. This option is disabled by default.
+- **Parameters:**
+  - `enabled` *(boolean)*: `true` to apply configured instrument panning.
+
+### Real-time instrument panning
+These methods override an individual instrument's configured pan and update
+currently sounding notes, the real-time synthesizer, and future song/offline
+instances. Overrides use MIDI pan values `0..127` (`64` is center) and remain
+active regardless of the `instrumentPanning` option. Channel pan is applied as
+an offset from center. Resetting an instrument restores its `timidity.cfg` pan;
+if none is configured, its base pan is center.
+
+```javascript
+player.setMelodyPanning(0, 0, 90); // Bank 0, Acoustic Grand Piano
+player.setDrumPanning(0, 42, 32); // Drum kit 0, Closed Hi-Hat
+player.resetMelodyPanning(0, 0);
+player.resetDrumPanning(0, 42);
+```
+
+### `setMelodyPanning(bank, program, pan)`
+Sets the real-time pan override for one melodic instrument.
+- **Parameters:**
+  - `bank` *(number)*: Tone bank number, `0..127`.
+  - `program` *(number)*: MIDI program number, `0..127`.
+  - `pan` *(number)*: MIDI pan value, `0..127`.
+
+### `setDrumPanning(bank, note, pan)`
+Sets the real-time pan override for one drum note in a drum kit.
+- **Parameters:**
+  - `bank` *(number)*: Drum kit number, `0..127`.
+  - `note` *(number)*: MIDI drum note number, `0..127`.
+  - `pan` *(number)*: MIDI pan value, `0..127`.
+
+### `resetMelodyPanning(bank, program)`
+Restores the melodic instrument's pan to its `timidity.cfg` value, or center
+(`64`) when no pan is configured.
+
+### `resetDrumPanning(bank, note)`
+Restores the drum note's pan to its `timidity.cfg` value, or center (`64`) when
+no pan is configured.
 
 ### `setChannelMute(channel, mute)`
 Mutes or unmutes a specific MIDI channel.
