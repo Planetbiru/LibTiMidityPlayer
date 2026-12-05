@@ -333,6 +333,11 @@ extern "C" {
   TIMI_EXPORT extern int mid_song_reset_melody_panning(MidSong *song, int bank, int program);
   TIMI_EXPORT extern int mid_song_set_drum_panning(MidSong *song, int bank, int note, int pan);
   TIMI_EXPORT extern int mid_song_reset_drum_panning(MidSong *song, int bank, int note);
+/* Set/reset per-instrument amplification. Values are percentages, 0-800. */
+  TIMI_EXPORT extern int mid_song_set_melody_amplification(MidSong *song, int bank, int program, int amp);
+  TIMI_EXPORT extern int mid_song_reset_melody_amplification(MidSong *song, int bank, int program);
+  TIMI_EXPORT extern int mid_song_set_drum_amplification(MidSong *song, int bank, int note, int amp);
+  TIMI_EXPORT extern int mid_song_reset_drum_amplification(MidSong *song, int bank, int note);
 
 /* Configure octave-folding for selected bass programs.
  */

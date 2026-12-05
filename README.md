@@ -106,6 +106,34 @@ player.on('onInit', async () => {
 player.init();
 ```
 
+### Per-instrument gain in `timidity.cfg`
+
+Set `amp` on an instrument or drum entry to scale that patch's normal level.
+Values are percentages from `0` to `800`; if omitted, the default is `100`
+(`1.0x`). For example:
+
+```text
+40 0/drum/040_Electric_Snare.pat amp=100
+41 0/drum/041_Low_Floor_Tom.pat pan=40 amp=120
+42 0/drum/042_Closed_Hi_Hat.pat pan=88 amp=93
+```
+
+The synthesizer applies the setting when loading the patch. `getInstrumentList()`
+and `getDrumList()` also return the effective `amp` percentage for each entry,
+including the default `100` when it is not specified. Values above `100` increase
+the patch level and may cause clipping.
+
+The per-instrument level can also be changed live. Amplification overrides
+affect MIDI playback, realtime `noteOn`, and offline rendering; resetting restores
+the value from `timidity.cfg`:
+
+```javascript
+player.setMelodyAmplification(0, 0, 120);
+player.setDrumAmplification(0, 42, 80);
+player.resetMelodyAmplification(0, 0);
+player.resetDrumAmplification(0, 42);
+```
+
 ### Limiting C-core memory
 
 The C core can optionally cap its own `timi_malloc`/`timi_calloc`/`timi_realloc`
