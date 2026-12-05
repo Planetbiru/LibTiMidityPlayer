@@ -124,6 +124,11 @@ Creates a new instance of the TimidityPlayer.
     - `options.instrumentLoader` *(Function)*: Optional patch provider. Called as
       `instrumentLoader(bank, isDrum, program, file)` and must return GUS patch data
       as a `Uint8Array`, `ArrayBuffer`, typed-array view, or `Blob`. It can be async.
+    - `options.instrumentPanning` *(boolean)*: Apply per-instrument `pan=...`
+      settings in `timidity.cfg` (`0` to `127`, with `64` as center), offset by MIDI
+      channel panning relative to center (`64`). Defaults to `false`; can also be toggled with
+      `setInstrumentPanning(enabled)`. Instruments without an explicit configured
+      pan are centered when this option is enabled.
     - `options.memoryLimitMB` *(number)*: Optional maximum memory for C-core
       allocations, in MiB. `0` means unlimited. The limit must be between 0 and
       4095.999 MiB and cannot be lower than memory already allocated by the C core.
@@ -507,6 +512,15 @@ Sets the global pitch transpose, optionally folding selected bass instruments by
     - `options.bassInstruments` *(number[])*: MIDI program numbers considered bass instruments. Default: `[32, 33, 34, 35, 36, 37, 38, 39]` (GM bass programs).
     - `options.bassReserveEnabled` *(boolean)*: Enable octave folding when a transposed bass note falls outside `bassRange`. Default: `false`.
     - `options.bassRange` *([number, number])*: Inclusive minimum and maximum MIDI pitches. Default: `[28, 55]` (E1–G3), a suggested bass-register range. The range must span at least 11 semitones.
+
+### `setInstrumentPanning(enabled)`
+Enables or disables panning from the `pan=...` setting on individual instrument
+entries in `timidity.cfg`. When enabled, each configured pan is offset by the
+MIDI channel pan relative to center (64), so channel 10 drum panning follows
+channel pan changes. Instruments without an explicit `pan` setting use center
+(`64`) as their base pan. This option is disabled by default.
+- **Parameters:**
+  - `enabled` *(boolean)*: `true` to apply configured instrument panning.
 
 ### `setChannelMute(channel, mute)`
 Mutes or unmutes a specific MIDI channel.

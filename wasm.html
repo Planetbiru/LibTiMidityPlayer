@@ -2571,7 +2571,7 @@
             } catch (error) {
                 statusEl.textContent = `Unable to load audio preferences: ${error.message}`;
             }
-            player = new TimidityPlayer({ patchUrlBase: patchUrlBase, bufferSize: 2048 });
+            player = new TimidityPlayer({ patchUrlBase: patchUrlBase, bufferSize: 2048, instrumentPanning: true });
             if (hasSavedEqualizerBands) {
                 try {
                     player.setGraphicEqualizerBands(savedEqualizerBands);

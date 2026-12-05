@@ -29,6 +29,8 @@ class TimidityPlayer {
      *   the contents of timidity.cfg as text.
      * @param {Function} [options.instrumentLoader] - Optional async patch provider called as
      *   (bank, isDrum, program, file) and expected to return binary GUS patch data.
+     * @param {boolean} [options.instrumentPanning=false] - Apply per-instrument panning
+     *   from timidity.cfg, adjusted relative to the MIDI channel pan.
      * @param {number} [options.bufferSize] - Buffer size for audio processing. Default value is 4096.
      * @param {number} [options.bufferSizeRealtime] - Buffer size for the real-time synthesizer. Default value is 1024.
      * @param {number} [options.sampleRate] - Sample rate to render PCM. Default value is 44100.
@@ -52,6 +54,10 @@ class TimidityPlayer {
         this.timidityCfgLoader = null;
         if (options.timidityCfgLoader !== undefined) {
             this.setTimidityCfgLoader(options.timidityCfgLoader);
+        }
+        this.instrumentPanningEnabled = options.instrumentPanning ?? false;
+        if (typeof this.instrumentPanningEnabled !== 'boolean') {
+            throw new TypeError('options.instrumentPanning must be a boolean.');
         }
         this.bufferSize = options.bufferSize || 4096;
         this.bufferSizeRealtime = options.bufferSizeRealtime || 1024;
@@ -201,6 +207,9 @@ class TimidityPlayer {
             startSong: cwrap('mid_song_start', null, ['number']),
             setEventCallback: cwrap('mid_song_set_event_callback', null, ['number', 'number']),
             setTranspose: cwrap('mid_song_set_transpose', null, ['number', 'number']),
+            setInstrumentPanning: typeof this.Module._mid_song_set_instrument_panning === 'function'
+                ? cwrap('mid_song_set_instrument_panning', null, ['number', 'number'])
+                : null,
             setBassReserve: typeof this.Module._mid_song_set_bass_reserve === 'function'
                 ? cwrap('mid_song_set_bass_reserve', null, ['number', 'number', 'number', 'number'])
                 : null,
@@ -1392,6 +1401,14 @@ class TimidityPlayer {
 
     _applyTransposeSettings(songPtr) {
         const { semitones, bassReserveEnabled, bassInstruments, bassRange } = this.transposeSettings;
+        if (this.instrumentPanningEnabled) {
+            if (!this.c.setInstrumentPanning) {
+                throw new Error('Instrument panning requires a LibTiMidity build that exports mid_song_set_instrument_panning. Rebuild the C core with build.bat.');
+            }
+            this.c.setInstrumentPanning(songPtr, 1);
+        } else if (this.c.setInstrumentPanning) {
+            this.c.setInstrumentPanning(songPtr, 0);
+        }
         if (this.c.setBassReserve && this.c.setBassInstrument) {
             for (let program = 0; program < 128; program++) {
                 this.c.setBassInstrument(songPtr, program, bassInstruments.includes(program) ? 1 : 0);
@@ -1399,6 +1416,27 @@ class TimidityPlayer {
             this.c.setBassReserve(songPtr, bassReserveEnabled ? 1 : 0, bassRange[0], bassRange[1]);
         }
         this.c.setTranspose(songPtr, semitones);
+    }
+
+    /**
+     * Enable or disable panning from per-instrument pan settings in timidity.cfg.
+     * MIDI channel panning offsets configured instrument pans relative to center (64).
+     * @param {boolean} enabled - Whether instrument panning is enabled.
+     */
+    setInstrumentPanning(enabled) {
+        if (typeof enabled !== 'boolean') {
+            throw new TypeError('enabled must be a boolean.');
+        }
+        if (enabled && this.c && !this.c.setInstrumentPanning) {
+            throw new Error('Instrument panning requires a LibTiMidity build that exports mid_song_set_instrument_panning. Rebuild the C core with build.bat.');
+        }
+        this.instrumentPanningEnabled = enabled;
+        if (this.c && this.songPtr !== 0) {
+            this._applyTransposeSettings(this.songPtr);
+        }
+        if (this.c && this.realtimeSongPtr !== 0) {
+            this._applyTransposeSettings(this.realtimeSongPtr);
+        }
     }
 
     /**
@@ -3278,7 +3316,7 @@ class TimidityPlayer {
                         // Ignore directory and source directives
                     } else if (!isNaN(parseInt(parts[0], 10))) {
                         const id = parseInt(parts[0], 10);
-                        const file = parts.slice(1).join(' ');
+                        const file = parts.slice(1).filter(part => !/^[^=]+=/.test(part)).join(' ');
 
                         if (currentMode === 'bank') {
                             if (!banks.has(currentId)) banks.set(currentId, []);

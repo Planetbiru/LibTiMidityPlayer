@@ -195,7 +195,7 @@ struct _MidVoice
   int
     vibrato_phase, vibrato_control_ratio, vibrato_control_counter,
     envelope_stage, control_counter, panning, panned,
-    pan_ramp_remaining, pan_ramp_duration;
+    pan_ramp_remaining, pan_ramp_duration, instrument_pan;
   final_volume_t left_mix_start, right_mix_start;
   final_volume_t left_mix_target, right_mix_target;
 };
@@ -243,6 +243,7 @@ struct _MidSong
 {
   int oom; /* malloc() failed */
   int playing;
+  int instrument_panning;
   sint32 rate;
   sint32 encoding;
   int bytes_per_sample;
