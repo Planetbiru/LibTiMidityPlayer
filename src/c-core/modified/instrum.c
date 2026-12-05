@@ -186,6 +186,7 @@ int load_instrument(MidSong *song, const char *name,
   static const char *patch_ext[] = PATCH_EXT_LIST;
 
   TIMI_UNUSED(percussion);
+  TIMI_UNUSED(amp);
   *out = NULL;
   if (!name || !*name) return -1;
 
@@ -458,7 +459,7 @@ int load_instrument(MidSong *song, const char *name,
 
 #ifdef ADJUST_SAMPLE_VOLUMES
       if (amp!=-1)
-	sp->volume=(float)((amp) / 100.0);
+	sp->volume=1.0f;
       else
 	{
 	  /* Try to determine a volume scaling factor for the sample.
@@ -478,10 +479,7 @@ int load_instrument(MidSong *song, const char *name,
 	  DEBUG_MSG(" * volume comp: %f\n", sp->volume);
 	}
 #else
-      if (amp!=-1)
-	sp->volume=(double)(amp) / 100.0;
-      else
-	sp->volume=1.0;
+      sp->volume=1.0;
 #endif
 
       sp->data_length /= 2; /* These are in bytes. Convert into samples. */

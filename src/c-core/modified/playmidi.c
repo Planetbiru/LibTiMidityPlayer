@@ -109,6 +109,37 @@ static int configured_instrument_pan(MidSong *song, int channel, int note)
   return bank->tone[instrument].pan;
 }
 
+static int configured_instrument_amplification(MidSong *song, int bank_number,
+                                               int is_drum, int instrument)
+{
+  MidToneBank *bank;
+  if (instrument < 0 || instrument >= 128)
+    return 100;
+  bank = is_drum
+    ? ((bank_number >= 0 && bank_number < 128) ? song->drumset[bank_number] : NULL)
+    : ((bank_number >= 0 && bank_number < 128) ? song->tonebank[bank_number] : NULL);
+  if ((!bank || !bank->tone[instrument].name) && bank_number != 0)
+    bank = is_drum ? song->drumset[0] : song->tonebank[0];
+  if (!bank || bank->tone[instrument].amp < 0)
+    return 100;
+  return bank->tone[instrument].amp;
+}
+
+static int instrument_amplification(MidSong *song, MidVoice *voice)
+{
+  int is_drum = ISDRUMCHANNEL(song, voice->channel);
+  int instrument = is_drum ? voice->note : voice->program;
+  int override = -1;
+  if (voice->instrument_bank < 128)
+    override = is_drum
+      ? song->drum_amp_override[voice->instrument_bank][instrument]
+      : song->melody_amp_override[voice->instrument_bank][instrument];
+  if (override >= 0)
+    return override;
+  return configured_instrument_amplification(song, voice->instrument_bank,
+                                             is_drum, instrument);
+}
+
 static int clamp_panning(int panning)
 {
   if (panning < 0)
@@ -845,6 +876,10 @@ static void refresh_active_bass_voices(MidSong *song)
 static void recompute_amp(MidSong *song, int v)
 {
   sint32 tempamp;
+  double instrument_volume =
+    (double)song->voice[v].sample->volume *
+    song->voice[v].instrument_amplification *
+    song->master_volume / 100.0;
 
   /* TODO: use fscale */
 
@@ -860,7 +895,7 @@ static void recompute_amp(MidSong *song, int v)
 	  song->voice[v].panned=PANNED_CENTER;
 
 	  song->voice[v].left_amp=
-	    TIM_FSCALENEG((double)(tempamp) * song->voice[v].sample->volume * song->master_volume,
+	    TIM_FSCALENEG((double)(tempamp) * instrument_volume,
 			  21);
 	}
       else if (!song->voice[v].pan_ramp_remaining &&
@@ -869,7 +904,7 @@ static void recompute_amp(MidSong *song, int v)
 	  song->voice[v].panned = PANNED_LEFT;
 
 	  song->voice[v].left_amp=
-	    TIM_FSCALENEG((double)(tempamp) * song->voice[v].sample->volume * song->master_volume,
+	    TIM_FSCALENEG((double)(tempamp) * instrument_volume,
 			  20);
 	}
       else if (!song->voice[v].pan_ramp_remaining &&
@@ -878,7 +913,7 @@ static void recompute_amp(MidSong *song, int v)
 	  song->voice[v].panned = PANNED_RIGHT;
 
 	  song->voice[v].left_amp= /* left_amp will be used */
-	    TIM_FSCALENEG((double)(tempamp) * song->voice[v].sample->volume * song->master_volume,
+	    TIM_FSCALENEG((double)(tempamp) * instrument_volume,
 			  20);
 	}
       else
@@ -886,7 +921,7 @@ static void recompute_amp(MidSong *song, int v)
 	  song->voice[v].panned = PANNED_MYSTERY;
 
 	  song->voice[v].left_amp=
-	    TIM_FSCALENEG((double)(tempamp) * song->voice[v].sample->volume * song->master_volume,
+	    TIM_FSCALENEG((double)(tempamp) * instrument_volume,
 			  27);
 	  song->voice[v].right_amp = song->voice[v].left_amp * (song->voice[v].panning);
 	  song->voice[v].left_amp *= (float)(127 - song->voice[v].panning);
@@ -897,7 +932,7 @@ static void recompute_amp(MidSong *song, int v)
       song->voice[v].panned = PANNED_CENTER;
 
       song->voice[v].left_amp=
-	TIM_FSCALENEG((double)(tempamp) * song->voice[v].sample->volume * song->master_volume,
+	TIM_FSCALENEG((double)(tempamp) * instrument_volume,
 		      21);
     }
 }
@@ -991,6 +1026,8 @@ static void start_note(MidSong *song, MidEvent *e, int i)
 
   song->voice[i].instrument_pan =
     configured_instrument_pan(song, e->channel, e->a);
+  song->voice[i].instrument_amplification =
+    instrument_amplification(song, &song->voice[i]);
   song->voice[i].panning = voice_panning(song, e->channel, &song->voice[i]);
 
   recompute_freq(song, i);
@@ -1617,6 +1654,26 @@ static void update_instrument_voices(MidSong *song, int is_drum,
   }
 }
 
+static void update_instrument_amplification_voices(MidSong *song, int is_drum,
+                                                   int bank, int instrument)
+{
+  int i = song->voices;
+  while (i--)
+  {
+    MidVoice *voice = &song->voice[i];
+    if (voice->status == VOICE_FREE || voice->status == VOICE_DIE ||
+        voice->instrument_bank != bank ||
+        !!ISDRUMCHANNEL(song, voice->channel) != is_drum)
+      continue;
+    if ((is_drum && voice->note != instrument) ||
+        (!is_drum && voice->program != instrument))
+      continue;
+    voice->instrument_amplification = instrument_amplification(song, voice);
+    recompute_amp(song, i);
+    apply_envelope_to_amp(song, i);
+  }
+}
+
 int mid_song_set_melody_panning(MidSong *song, int bank, int program, int pan)
 {
   if (!valid_pan_target(song, bank, program) || pan < 0 || pan > 127)
@@ -1650,6 +1707,43 @@ int mid_song_reset_drum_panning(MidSong *song, int bank, int note)
     return -1;
   song->drum_pan_override[bank][note] = PAN_OVERRIDE_USE_CONFIG;
   update_instrument_voices(song, 1, bank, note);
+  return 0;
+}
+
+int mid_song_set_melody_amplification(MidSong *song, int bank, int program,
+                                      int amp)
+{
+  if (!valid_pan_target(song, bank, program) || amp < 0 || amp > 800)
+    return -1;
+  song->melody_amp_override[bank][program] = (sint16)amp;
+  update_instrument_amplification_voices(song, 0, bank, program);
+  return 0;
+}
+
+int mid_song_reset_melody_amplification(MidSong *song, int bank, int program)
+{
+  if (!valid_pan_target(song, bank, program))
+    return -1;
+  song->melody_amp_override[bank][program] = -1;
+  update_instrument_amplification_voices(song, 0, bank, program);
+  return 0;
+}
+
+int mid_song_set_drum_amplification(MidSong *song, int bank, int note, int amp)
+{
+  if (!valid_pan_target(song, bank, note) || amp < 0 || amp > 800)
+    return -1;
+  song->drum_amp_override[bank][note] = (sint16)amp;
+  update_instrument_amplification_voices(song, 1, bank, note);
+  return 0;
+}
+
+int mid_song_reset_drum_amplification(MidSong *song, int bank, int note)
+{
+  if (!valid_pan_target(song, bank, note))
+    return -1;
+  song->drum_amp_override[bank][note] = -1;
+  update_instrument_amplification_voices(song, 1, bank, note);
   return 0;
 }
 

@@ -195,7 +195,8 @@ struct _MidVoice
   int
     vibrato_phase, vibrato_control_ratio, vibrato_control_counter,
     envelope_stage, control_counter, panning, panned,
-    pan_ramp_remaining, pan_ramp_duration, instrument_pan;
+    pan_ramp_remaining, pan_ramp_duration, instrument_pan,
+    instrument_amplification;
   final_volume_t left_mix_start, right_mix_start;
   final_volume_t left_mix_target, right_mix_target;
 };
@@ -246,6 +247,8 @@ struct _MidSong
   int instrument_panning;
   sint8 melody_pan_override[128][128];
   sint8 drum_pan_override[128][128];
+  sint16 melody_amp_override[128][128];
+  sint16 drum_amp_override[128][128];
   sint32 rate;
   sint32 encoding;
   int bytes_per_sample;
