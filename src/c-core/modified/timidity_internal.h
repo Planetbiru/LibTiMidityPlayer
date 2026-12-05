@@ -177,7 +177,7 @@ struct _MidBiquadState
 typedef struct _MidVoice MidVoice;
 struct _MidVoice
 {
-  uint8 status, channel, note, velocity, program;
+  uint8 status, channel, note, velocity, program, instrument_bank;
   uint16 track;
   MidSample *sample;
   sint32
@@ -244,6 +244,8 @@ struct _MidSong
   int oom; /* malloc() failed */
   int playing;
   int instrument_panning;
+  sint8 melody_pan_override[128][128];
+  sint8 drum_pan_override[128][128];
   sint32 rate;
   sint32 encoding;
   int bytes_per_sample;

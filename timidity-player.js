@@ -59,6 +59,8 @@ class TimidityPlayer {
         if (typeof this.instrumentPanningEnabled !== 'boolean') {
             throw new TypeError('options.instrumentPanning must be a boolean.');
         }
+        this.melodyPanningOverrides = new Map();
+        this.drumPanningOverrides = new Map();
         this.bufferSize = options.bufferSize || 4096;
         this.bufferSizeRealtime = options.bufferSizeRealtime || 1024;
         this.sampleRate = options.sampleRate || 44100;
@@ -209,6 +211,18 @@ class TimidityPlayer {
             setTranspose: cwrap('mid_song_set_transpose', null, ['number', 'number']),
             setInstrumentPanning: typeof this.Module._mid_song_set_instrument_panning === 'function'
                 ? cwrap('mid_song_set_instrument_panning', null, ['number', 'number'])
+                : null,
+            setMelodyPanning: typeof this.Module._mid_song_set_melody_panning === 'function'
+                ? cwrap('mid_song_set_melody_panning', 'number', ['number', 'number', 'number', 'number'])
+                : null,
+            resetMelodyPanning: typeof this.Module._mid_song_reset_melody_panning === 'function'
+                ? cwrap('mid_song_reset_melody_panning', 'number', ['number', 'number', 'number'])
+                : null,
+            setDrumPanning: typeof this.Module._mid_song_set_drum_panning === 'function'
+                ? cwrap('mid_song_set_drum_panning', 'number', ['number', 'number', 'number', 'number'])
+                : null,
+            resetDrumPanning: typeof this.Module._mid_song_reset_drum_panning === 'function'
+                ? cwrap('mid_song_reset_drum_panning', 'number', ['number', 'number', 'number'])
                 : null,
             setBassReserve: typeof this.Module._mid_song_set_bass_reserve === 'function'
                 ? cwrap('mid_song_set_bass_reserve', null, ['number', 'number', 'number', 'number'])
@@ -987,6 +1001,7 @@ class TimidityPlayer {
         if (this.realtimeSongPtr !== 0) {
             try {
                 this._applyTransposeSettings(this.realtimeSongPtr);
+                this._applyInstrumentPanningOverrides(this.realtimeSongPtr);
                 this.c.startSong(this.realtimeSongPtr);
                 this._applyChannelEffectsToSong(this.realtimeSongPtr);
             } catch (error) {
@@ -1162,6 +1177,7 @@ class TimidityPlayer {
                     this.songPtr = this.c.loadSong(streamPtr, optionsPtr); // Load song
                     if (this.songPtr !== 0) {
                         this._applyTransposeSettings(this.songPtr);
+                        this._applyInstrumentPanningOverrides(this.songPtr);
                     }
 
                     // Build tempo map for accurate goTo(ticks) functionality.
@@ -1437,6 +1453,124 @@ class TimidityPlayer {
         if (this.c && this.realtimeSongPtr !== 0) {
             this._applyTransposeSettings(this.realtimeSongPtr);
         }
+    }
+
+    _validatePanningTarget(bank, instrument, pan) {
+        if (!Number.isInteger(bank) || bank < 0 || bank > 127 ||
+            !Number.isInteger(instrument) || instrument < 0 || instrument > 127) {
+            throw new RangeError('bank and instrument must be integers from 0 to 127.');
+        }
+        if (pan !== undefined && (!Number.isInteger(pan) || pan < 0 || pan > 127)) {
+            throw new RangeError('pan must be an integer from 0 to 127.');
+        }
+    }
+
+    _ensurePanningOverrideApi(isDrum) {
+        if (!this.c) return;
+        const supported = isDrum
+            ? this.c.setDrumPanning && this.c.resetDrumPanning
+            : this.c.setMelodyPanning && this.c.resetMelodyPanning;
+        if (!supported) {
+            throw new Error('Per-instrument panning overrides require a LibTiMidity build that exports the panning override APIs. Rebuild the C core with build.bat.');
+        }
+    }
+
+    _applyPanningOverrideToSong(songPtr, isDrum, bank, instrument, pan) {
+        this._ensurePanningOverrideApi(isDrum);
+        const method = isDrum
+            ? (pan === null ? this.c.resetDrumPanning : this.c.setDrumPanning)
+            : (pan === null ? this.c.resetMelodyPanning : this.c.setMelodyPanning);
+        const result = pan === null
+            ? method(songPtr, bank, instrument)
+            : method(songPtr, bank, instrument, pan);
+        if (result !== 0) {
+            throw new Error(`Failed to update panning override for bank ${bank}, instrument ${instrument}.`);
+        }
+    }
+
+    _applyInstrumentPanningOverrides(songPtr) {
+        if (this.melodyPanningOverrides.size > 0) {
+            this._ensurePanningOverrideApi(false);
+            for (const [key, pan] of this.melodyPanningOverrides) {
+                this._applyPanningOverrideToSong(songPtr, false, Math.floor(key / 128), key % 128, pan);
+            }
+        }
+        if (this.drumPanningOverrides.size > 0) {
+            this._ensurePanningOverrideApi(true);
+            for (const [key, pan] of this.drumPanningOverrides) {
+                this._applyPanningOverrideToSong(songPtr, true, Math.floor(key / 128), key % 128, pan);
+            }
+        }
+    }
+
+    _setPanningOverride(isDrum, bank, instrument, pan) {
+        this._validatePanningTarget(bank, instrument, pan);
+        this._ensurePanningOverrideApi(isDrum);
+        const overrides = isDrum ? this.drumPanningOverrides : this.melodyPanningOverrides;
+        const key = bank * 128 + instrument;
+        if (this.c) {
+            if (this.songPtr !== 0) {
+                this._applyPanningOverrideToSong(this.songPtr, isDrum, bank, instrument, pan);
+            }
+            if (this.realtimeSongPtr !== 0) {
+                this._applyPanningOverrideToSong(this.realtimeSongPtr, isDrum, bank, instrument, pan);
+            }
+        }
+        overrides.set(key, pan);
+    }
+
+    _resetPanningOverride(isDrum, bank, instrument) {
+        this._validatePanningTarget(bank, instrument);
+        this._ensurePanningOverrideApi(isDrum);
+        const overrides = isDrum ? this.drumPanningOverrides : this.melodyPanningOverrides;
+        const key = bank * 128 + instrument;
+        if (this.c) {
+            if (this.songPtr !== 0) {
+                this._applyPanningOverrideToSong(this.songPtr, isDrum, bank, instrument, null);
+            }
+            if (this.realtimeSongPtr !== 0) {
+                this._applyPanningOverrideToSong(this.realtimeSongPtr, isDrum, bank, instrument, null);
+            }
+        }
+        overrides.set(key, null);
+    }
+
+    /**
+     * Set the real-time pan for one melodic instrument in a tone bank.
+     * @param {number} bank - Tone bank number (0-127).
+     * @param {number} program - MIDI program number (0-127).
+     * @param {number} pan - Pan value (0-127, center is 64).
+     */
+    setMelodyPanning(bank, program, pan) {
+        this._setPanningOverride(false, bank, program, pan);
+    }
+
+    /**
+     * Set the real-time pan for one note in a drum kit.
+     * @param {number} bank - Drum kit number (0-127).
+     * @param {number} note - MIDI drum note number (0-127).
+     * @param {number} pan - Pan value (0-127, center is 64).
+     */
+    setDrumPanning(bank, note, pan) {
+        this._setPanningOverride(true, bank, note, pan);
+    }
+
+    /**
+     * Restore a melodic instrument's pan to its timidity.cfg value.
+     * @param {number} bank - Tone bank number (0-127).
+     * @param {number} program - MIDI program number (0-127).
+     */
+    resetMelodyPanning(bank, program) {
+        this._resetPanningOverride(false, bank, program);
+    }
+
+    /**
+     * Restore a drum note's pan to its timidity.cfg value.
+     * @param {number} bank - Drum kit number (0-127).
+     * @param {number} note - MIDI drum note number (0-127).
+     */
+    resetDrumPanning(bank, note) {
+        this._resetPanningOverride(true, bank, note);
     }
 
     /**
@@ -2182,6 +2316,7 @@ class TimidityPlayer {
         }
 
         this._applyTransposeSettings(renderSongPtr);
+        this._applyInstrumentPanningOverrides(renderSongPtr);
 
         // Apply soloTrack if specified (mute all except the soloed track)
         if (soloTrack >= 0) {

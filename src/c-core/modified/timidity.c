@@ -54,6 +54,12 @@ MidDebugMsgCallback global_debug_msg_callback = NULL;
 
 static MidToneBank *master_tonebank[128], *master_drumset[128];
 
+static void init_pan_overrides(MidSong *song)
+{
+  memset(song->melody_pan_override, -1, sizeof(song->melody_pan_override));
+  memset(song->drum_pan_override, -1, sizeof(song->drum_pan_override));
+}
+
 static char def_instr_name[256] = "";
 
 #define MAXWORDS 10
@@ -518,6 +524,7 @@ static void do_song_load(MidIStream *stream, MidSongOptions *options, MidSong **
   /* Allocate memory for the song */
   song = (MidSong *)timi_calloc(1, sizeof(MidSong));
   if (!song) return;
+  init_pan_overrides(song);
 
   for (i = 0; i < 128; i++) {
     if (master_tonebank[i]) {
@@ -800,6 +807,7 @@ char *mid_song_get_required_patches(MidIStream *stream)
   /* Allocate a temporary song structure for analysis */
   song = (MidSong *)timi_calloc(1, sizeof(MidSong));
   if (!song) return NULL;
+  init_pan_overrides(song);
 
   /* This is the crucial part: Initialize drumchannels for the analysis. */
   song->drumchannels = DEFAULT_DRUMCHANNELS;

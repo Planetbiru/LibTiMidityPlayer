@@ -522,6 +522,43 @@ channel pan changes. Instruments without an explicit `pan` setting use center
 - **Parameters:**
   - `enabled` *(boolean)*: `true` to apply configured instrument panning.
 
+### Real-time instrument panning
+These methods override an individual instrument's configured pan and update
+currently sounding notes, the real-time synthesizer, and future song/offline
+instances. Overrides use MIDI pan values `0..127` (`64` is center) and remain
+active regardless of the `instrumentPanning` option. Channel pan is applied as
+an offset from center. Resetting an instrument restores its `timidity.cfg` pan;
+if none is configured, its base pan is center.
+
+```javascript
+player.setMelodyPanning(0, 0, 90); // Bank 0, Acoustic Grand Piano
+player.setDrumPanning(0, 42, 32); // Drum kit 0, Closed Hi-Hat
+player.resetMelodyPanning(0, 0);
+player.resetDrumPanning(0, 42);
+```
+
+### `setMelodyPanning(bank, program, pan)`
+Sets the real-time pan override for one melodic instrument.
+- **Parameters:**
+  - `bank` *(number)*: Tone bank number, `0..127`.
+  - `program` *(number)*: MIDI program number, `0..127`.
+  - `pan` *(number)*: MIDI pan value, `0..127`.
+
+### `setDrumPanning(bank, note, pan)`
+Sets the real-time pan override for one drum note in a drum kit.
+- **Parameters:**
+  - `bank` *(number)*: Drum kit number, `0..127`.
+  - `note` *(number)*: MIDI drum note number, `0..127`.
+  - `pan` *(number)*: MIDI pan value, `0..127`.
+
+### `resetMelodyPanning(bank, program)`
+Restores the melodic instrument's pan to its `timidity.cfg` value, or center
+(`64`) when no pan is configured.
+
+### `resetDrumPanning(bank, note)`
+Restores the drum note's pan to its `timidity.cfg` value, or center (`64`) when
+no pan is configured.
+
 ### `setChannelMute(channel, mute)`
 Mutes or unmutes a specific MIDI channel.
 - **Parameters:**
