@@ -1157,7 +1157,8 @@
     "type": "drum",
     "instrument": 41,
     "name": "Low Floor Tom",
-    "filePath": "0/drum/041_Low_Floor_Tom.pat"
+    "filePath": "0/drum/041_Low_Floor_Tom.pat",
+    "pan": 40
   },
   {
     "bank": 0,
@@ -1165,7 +1166,8 @@
     "type": "drum",
     "instrument": 42,
     "name": "Closed Hi-Hat",
-    "filePath": "0/drum/042_Closed_Hi_Hat.pat"
+    "filePath": "0/drum/042_Closed_Hi_Hat.pat",
+    "pan": 88
   },
   {
     "bank": 0,
@@ -1173,7 +1175,8 @@
     "type": "drum",
     "instrument": 43,
     "name": "High Floor Tom",
-    "filePath": "0/drum/043_High_Floor_Tom.pat"
+    "filePath": "0/drum/043_High_Floor_Tom.pat",
+    "pan": 48
   },
   {
     "bank": 0,
@@ -1181,7 +1184,8 @@
     "type": "drum",
     "instrument": 44,
     "name": "Pedal Hi-Hat",
-    "filePath": "0/drum/044_Pedal_Hi_Hat.pat"
+    "filePath": "0/drum/044_Pedal_Hi_Hat.pat",
+    "pan": 88
   },
   {
     "bank": 0,
@@ -1189,7 +1193,8 @@
     "type": "drum",
     "instrument": 45,
     "name": "Low Tom",
-    "filePath": "0/drum/045_Low_Tom.pat"
+    "filePath": "0/drum/045_Low_Tom.pat",
+    "pan": 56
   },
   {
     "bank": 0,
@@ -1197,7 +1202,8 @@
     "type": "drum",
     "instrument": 46,
     "name": "Open Hi-Hat",
-    "filePath": "0/drum/046_Open_Hi_Hat.pat"
+    "filePath": "0/drum/046_Open_Hi_Hat.pat",
+    "pan": 88
   },
   {
     "bank": 0,
@@ -1205,7 +1211,8 @@
     "type": "drum",
     "instrument": 47,
     "name": "Low-Mid Tom",
-    "filePath": "0/drum/047_Low_Mid_Tom.pat"
+    "filePath": "0/drum/047_Low_Mid_Tom.pat",
+    "pan": 68
   },
   {
     "bank": 0,
@@ -1213,7 +1220,8 @@
     "type": "drum",
     "instrument": 48,
     "name": "Hi-Mid Tom",
-    "filePath": "0/drum/048_Hi_Mid_Tom.pat"
+    "filePath": "0/drum/048_Hi_Mid_Tom.pat",
+    "pan": 76
   },
   {
     "bank": 0,
@@ -1221,7 +1229,8 @@
     "type": "drum",
     "instrument": 49,
     "name": "Crash Cymbal 1",
-    "filePath": "0/drum/049_Crash_Cymbal_1.pat"
+    "filePath": "0/drum/049_Crash_Cymbal_1.pat",
+    "pan": 40
   },
   {
     "bank": 0,
@@ -1229,7 +1238,8 @@
     "type": "drum",
     "instrument": 50,
     "name": "High Tom",
-    "filePath": "0/drum/050_High_Tom.pat"
+    "filePath": "0/drum/050_High_Tom.pat",
+    "pan": 84
   },
   {
     "bank": 0,
@@ -1237,7 +1247,8 @@
     "type": "drum",
     "instrument": 51,
     "name": "Ride Cymbal 1",
-    "filePath": "0/drum/051_Ride_Cymbal_1.pat"
+    "filePath": "0/drum/051_Ride_Cymbal_1.pat",
+    "pan": 92
   },
   {
     "bank": 0,
@@ -1245,7 +1256,8 @@
     "type": "drum",
     "instrument": 52,
     "name": "Chinese Cymbal",
-    "filePath": "0/drum/052_Chinese_Cymbal.pat"
+    "filePath": "0/drum/052_Chinese_Cymbal.pat",
+    "pan": 76
   },
   {
     "bank": 0,
@@ -1253,7 +1265,8 @@
     "type": "drum",
     "instrument": 53,
     "name": "Ride Bell",
-    "filePath": "0/drum/053_Ride_Bell.pat"
+    "filePath": "0/drum/053_Ride_Bell.pat",
+    "pan": 100
   },
   {
     "bank": 0,
@@ -1269,7 +1282,8 @@
     "type": "drum",
     "instrument": 55,
     "name": "Splash Cymbal",
-    "filePath": "0/drum/055_Splash_Cymbal.pat"
+    "filePath": "0/drum/055_Splash_Cymbal.pat",
+    "pan": 48
   },
   {
     "bank": 0,
@@ -1285,7 +1299,8 @@
     "type": "drum",
     "instrument": 57,
     "name": "Crash Cymbal 2",
-    "filePath": "0/drum/057_Crash_Cymbal_2.pat"
+    "filePath": "0/drum/057_Crash_Cymbal_2.pat",
+    "pan": 88
   },
   {
     "bank": 0,
@@ -1301,7 +1316,8 @@
     "type": "drum",
     "instrument": 59,
     "name": "Ride Cymbal 2",
-    "filePath": "0/drum/059_Ride_Cymbal_2.pat"
+    "filePath": "0/drum/059_Ride_Cymbal_2.pat",
+    "pan": 104
   },
   {
     "bank": 0,
@@ -1389,7 +1405,8 @@
     "type": "drum",
     "instrument": 70,
     "name": "Maracas",
-    "filePath": "0/drum/070_Maracas.pat"
+    "filePath": "0/drum/070_Maracas.pat",
+    "pan": 72
   },
   {
     "bank": 0,
@@ -1485,7 +1502,8 @@
     "type": "drum",
     "instrument": 82,
     "name": "Shaker",
-    "filePath": "0/drum/082_Shaker.pat"
+    "filePath": "0/drum/082_Shaker.pat",
+    "pan": 84
   },
   {
     "bank": 0,
