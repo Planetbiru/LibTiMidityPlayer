@@ -2832,6 +2832,12 @@
             });
 
             let vuRenderId = null;
+            function amplitudeToMeterLevel(amplitude) {
+                if (!Number.isFinite(amplitude) || amplitude <= 0) return 0;
+                const decibels = 20 * Math.log10(amplitude);
+                return Math.max(0, Math.min(100, ((decibels + 60) / 60) * 100));
+            }
+
             function smoothVuLevel(current, target) {
                 const smoothing = target < current ? 0.35 : 0.12;
                 const next = current + (target - current) * smoothing;
@@ -2862,8 +2868,8 @@
                         if (absR > peakR) peakR = absR;
                     }
 
-                    targetL = peakL * 100;
-                    targetR = peakR * 100;
+                    targetL = amplitudeToMeterLevel(peakL);
+                    targetR = amplitudeToMeterLevel(peakR);
                 }
 
                 // Initialize state if not present
