@@ -371,17 +371,22 @@ static int read_config_file(const char *name, int rcf_count)
 	  bank->tone[i].note=k;
 	}
 	else if (!strcmp(w[j], "pan")) {
+	  char *end;
+	  long pan_value;
 	  if (!strcmp(cp, "center"))
 	    k=64;
 	  else if (!strcmp(cp, "left"))
 	    k=0;
 	  else if (!strcmp(cp, "right"))
 	    k=127;
-	  else
-	    k=((atoi(cp)+100) * 100) / 157;
-	  if ((k<0 || k>127) || (k==0 && *cp!='-' && (*cp < '0' || *cp > '9'))) {
-	    DEBUG_MSG("%s: line %d: panning must be left, right, center, or between -100 and 100\n", name, line);
-	    goto fail;
+	  else {
+	    pan_value = strtol(cp, &end, 10);
+	    if (*cp == '\0' || *end != '\0' ||
+		pan_value < -100 || pan_value > 127) {
+	      DEBUG_MSG("%s: line %d: panning must be left, right, center, or between 0 and 127 (negative values -100 to -1 are also accepted)\n", name, line);
+	      goto fail;
+	    }
+	    k = pan_value < 0 ? ((pan_value + 100) * 100) / 157 : (int)pan_value;
 	  }
 	  bank->tone[i].pan=k;
 	}

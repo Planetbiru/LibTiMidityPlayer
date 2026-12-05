@@ -326,6 +326,10 @@ extern "C" {
  */
   TIMI_EXPORT extern void mid_song_set_transpose(MidSong *song, int semitones);
 
+/* Enable or disable panning from instrument mappings in timidity.cfg.
+ */
+  TIMI_EXPORT extern void mid_song_set_instrument_panning(MidSong *song, int enabled);
+
 /* Configure octave-folding for selected bass programs.
  */
   TIMI_EXPORT extern void mid_song_set_bass_reserve(MidSong *song, int enabled, int range_min, int range_max);
