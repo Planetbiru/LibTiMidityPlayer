@@ -1158,7 +1158,7 @@
     "instrument": 41,
     "name": "Low Floor Tom",
     "filePath": "0/drum/041_Low_Floor_Tom.pat",
-    "pan": 40
+    "pan": 84
   },
   {
     "bank": 0,
@@ -1176,7 +1176,7 @@
     "instrument": 43,
     "name": "High Floor Tom",
     "filePath": "0/drum/043_High_Floor_Tom.pat",
-    "pan": 48
+    "pan": 76
   },
   {
     "bank": 0,
@@ -1194,7 +1194,7 @@
     "instrument": 45,
     "name": "Low Tom",
     "filePath": "0/drum/045_Low_Tom.pat",
-    "pan": 56
+    "pan": 68
   },
   {
     "bank": 0,
@@ -1212,7 +1212,7 @@
     "instrument": 47,
     "name": "Low-Mid Tom",
     "filePath": "0/drum/047_Low_Mid_Tom.pat",
-    "pan": 68
+    "pan": 56
   },
   {
     "bank": 0,
@@ -1221,7 +1221,7 @@
     "instrument": 48,
     "name": "Hi-Mid Tom",
     "filePath": "0/drum/048_Hi_Mid_Tom.pat",
-    "pan": 76
+    "pan": 48
   },
   {
     "bank": 0,
@@ -1239,7 +1239,7 @@
     "instrument": 50,
     "name": "High Tom",
     "filePath": "0/drum/050_High_Tom.pat",
-    "pan": 84
+    "pan": 40
   },
   {
     "bank": 0,
