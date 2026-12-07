@@ -248,6 +248,7 @@ extern "C" {
 /* Set song amplification value
  */
   TIMI_EXPORT extern void mid_song_set_volume (MidSong *song, int volume);
+  TIMI_EXPORT extern void mid_song_set_clipping_prevention (MidSong *song, int enabled);
 
 /* Set per-channel reverb and chorus sends (0-127). Returns nonzero on success.
  */

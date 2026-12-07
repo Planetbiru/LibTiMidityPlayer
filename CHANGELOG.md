@@ -19,6 +19,7 @@ The changes in this release were specifically made to meet the requirements for 
 ### Added
 
 **C API / Core Engine**
+- Added per-song `mid_song_set_clipping_prevention` with a 5 ms look-ahead limiter, gradual gain attack, and 80 ms release to control peaks while leaving audio below the clipping threshold unchanged.
 - `timidity.cfg` patch entries support `amp=0..800` as a gain percentage; unspecified patch gain remains at the normal `100` (1.0x) level.
 - Added per-song melody and drum amplification override/reset APIs. Overrides update active voices and default to each entry's configured `amp` when reset.
 - Added per-song melody and drum pan override/reset APIs. Overrides update active voices and are relative to MIDI channel pan.
@@ -49,6 +50,7 @@ The changes in this release were specifically made to meet the requirements for 
 - Added **Debug Callback** hook (`mid_set_debug_msg_callback`) and `timi_debug_msg` in `common.c` to bridge internal libTiMidity debug output to the web browser console instead of `stderr`.
 
 **JavaScript API / TimidityPlayer**
+- Added the `preventClipping` constructor option (disabled by default) for MIDI playback, real-time `noteOn`, and offline rendering, using look-ahead peak limiting with gradual gain changes.
 - Added `setMelodyAmplification`, `setDrumAmplification`, `resetMelodyAmplification`, and `resetDrumAmplification`; live overrides apply to MIDI playback, realtime `noteOn`, and offline rendering.
 - `getInstrumentList()` and `getDrumList()` now return each patch's `amp` gain percentage from `timidity.cfg`; omitted values default to `100` (normal `1.0x` level).
 - Added `setMelodyPanning`, `setDrumPanning`, `resetMelodyPanning`, and `resetDrumPanning` for live DAW panning, with overrides persisted across playback and offline song instances.

@@ -87,6 +87,8 @@ new SongPlayer({ patchUrlBase, bufferSize = 4096, sampleRate = 44100 })
 ```
 
 Same options as `TimidityPlayer`. See [API.md § Constructor](./API.md#constructor) for full details.
+For example, set `preventClipping: true` to limit the synthesized MIDI signal
+during playback and MIDI rendering. It does not limit audio clip tracks.
 
 ### 3.2 Audio assets
 
