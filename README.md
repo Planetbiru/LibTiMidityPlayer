@@ -151,6 +151,20 @@ The cap is global to the shared WebAssembly module, so player instances using
 the same module share it.
 See [convert-to-js.md](./convert-to-js.md) for the build commands.
 
+### Preventing MIDI clipping
+
+Enable the output peak limiter when constructing the player:
+
+```javascript
+const player = new TimidityPlayer({ preventClipping: true });
+```
+
+It uses a short look-ahead with gradual gain changes, leaving audio below the
+clipping threshold untouched. It applies to MIDI playback, real-time MIDI input,
+and offline renders. The default is `false`, preserving the existing output.
+The libTiMidity runtime must be rebuilt with the clipping-prevention C API for
+this option to work.
+
 ### Handling Real-Time MIDI Input
 
 If you have a MIDI controller connected, you can directly inject real-time events into the engine:

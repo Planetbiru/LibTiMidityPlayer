@@ -35,6 +35,7 @@ class TimidityPlayer {
      * @param {number} [options.bufferSizeRealtime] - Buffer size for the real-time synthesizer. Default value is 1024.
      * @param {number} [options.sampleRate] - Sample rate to render PCM. Default value is 44100.
      * @param {number} [options.memoryLimitMB] - Maximum memory used by C-core allocations in MiB. Zero means unlimited.
+     * @param {boolean} [options.preventClipping=false] - Apply a short-lookahead limiter with smooth gain changes.
      */
     constructor(options = {}) {
         if (options.memoryLimitMB !== undefined &&
@@ -59,6 +60,11 @@ class TimidityPlayer {
         if (typeof this.instrumentPanningEnabled !== 'boolean') {
             throw new TypeError('options.instrumentPanning must be a boolean.');
         }
+        this.preventClipping = options.preventClipping ?? false;
+        if (typeof this.preventClipping !== 'boolean') {
+            throw new TypeError('options.preventClipping must be a boolean.');
+        }
+        this.clippingPreventionGain = 1;
         this.melodyPanningOverrides = new Map();
         this.drumPanningOverrides = new Map();
         this.melodyAmplificationOverrides = new Map();
@@ -66,6 +72,8 @@ class TimidityPlayer {
         this.bufferSize = options.bufferSize || 4096;
         this.bufferSizeRealtime = options.bufferSizeRealtime || 1024;
         this.sampleRate = options.sampleRate || 44100;
+        this.clippingPeakQueue = new Int32Array(this.bufferSize);
+        this.clippingPeakValues = new Float32Array(this.bufferSize);
         this.Module = Module;
         this.audioContext = null;
         this.scriptNode = null;
@@ -253,6 +261,9 @@ class TimidityPlayer {
             closeStream: cwrap('mid_istream_close', null, ['number']),
             seekSong: cwrap('mid_song_seek', null, ['number', 'number']),
             setVolume: cwrap('mid_song_set_volume', null, ['number', 'number']),
+            setClippingPrevention: typeof this.Module._mid_song_set_clipping_prevention === 'function'
+                ? cwrap('mid_song_set_clipping_prevention', null, ['number', 'number'])
+                : null,
             getTime: cwrap('mid_song_get_time', 'number', ['number']),
             getTotalTime: cwrap('mid_song_get_total_time', 'number', ['number']),
             getCurrentTick: cwrap('mid_song_get_current_tick', 'number', ['number']),
@@ -298,6 +309,85 @@ class TimidityPlayer {
         this._setupDebugCallback();
 
         this.emit('onRuntimeInitialized');
+    }
+
+    _applyClippingPrevention(songPtr) {
+        if (songPtr && this.c.setClippingPrevention) {
+            this.c.setClippingPrevention(songPtr, this.preventClipping ? 1 : 0);
+        }
+    }
+
+    _applyOutputClippingPrevention(outL, outR) {
+        if (!this.preventClipping) return;
+
+        const outputLimit = 32766 / 32768;
+        const frameCount = outL.length;
+        const lookahead = Math.min(
+            frameCount - 1,
+            Math.max(1, Math.floor(this.sampleRate * 0.005))
+        );
+        const attackStep = lookahead > 0 ? 1 / lookahead : 1;
+        const release = 1 - Math.exp(-1 / (this.sampleRate * 0.08));
+        if (this.clippingPeakQueue.length < frameCount) {
+            this.clippingPeakQueue = new Int32Array(frameCount);
+            this.clippingPeakValues = new Float32Array(frameCount);
+        }
+        const queue = this.clippingPeakQueue;
+        const peaks = this.clippingPeakValues;
+        let queueHead = 0;
+        let queueTail = 0;
+        const readFramePeak = (frame) =>
+            Math.max(Math.abs(outL[frame]), Math.abs(outR[frame]));
+
+        for (let frame = 0; frame < frameCount; frame++) {
+            peaks[frame] = readFramePeak(frame);
+        }
+        const framePeak = (frame) => peaks[frame];
+
+        for (let frame = 0; frame <= lookahead; frame++) {
+            const peak = framePeak(frame);
+            while (queueTail > queueHead &&
+                   framePeak(queue[queueTail - 1]) <= peak) {
+                queueTail--;
+            }
+            queue[queueTail++] = frame;
+        }
+
+        for (let frame = 0; frame < frameCount; frame++) {
+            const lookaheadPeak = framePeak(queue[queueHead]);
+            const targetGain = lookaheadPeak > outputLimit
+                ? outputLimit / lookaheadPeak
+                : 1;
+            if (targetGain < this.clippingPreventionGain) {
+                this.clippingPreventionGain = Math.max(
+                    targetGain,
+                    this.clippingPreventionGain - attackStep
+                );
+            } else {
+                this.clippingPreventionGain +=
+                    (1 - this.clippingPreventionGain) * release;
+            }
+
+            const peak = framePeak(frame);
+            if (peak * this.clippingPreventionGain > outputLimit) {
+                this.clippingPreventionGain = outputLimit / peak;
+            }
+            outL[frame] *= this.clippingPreventionGain;
+            outR[frame] *= this.clippingPreventionGain;
+
+            while (queueHead < queueTail && queue[queueHead] <= frame) {
+                queueHead++;
+            }
+            const nextFrame = frame + lookahead + 1;
+            if (nextFrame < frameCount) {
+                const nextPeak = framePeak(nextFrame);
+                while (queueTail > queueHead &&
+                       framePeak(queue[queueTail - 1]) <= nextPeak) {
+                    queueTail--;
+                }
+                queue[queueTail++] = nextFrame;
+            }
+        }
     }
 
     /**
@@ -886,6 +976,10 @@ class TimidityPlayer {
                     return false;
                 }
             }
+            if (this.preventClipping && !this.c.setClippingPrevention) {
+                this.emit('onError', 'This libTiMidity build does not support preventClipping. Rebuild it with the clipping-prevention C API.');
+                return false;
+            }
 
             const config = await this._loadTimidityCfg();
             // Use the virtual path for initialization inside the WASM module.
@@ -948,6 +1042,8 @@ class TimidityPlayer {
                                 }
                             }
                         }
+
+                        this._applyOutputClippingPrevention(outL, outR);
                     };
 
                     this.scriptNode.connect(this.gainNode);
@@ -1014,6 +1110,7 @@ class TimidityPlayer {
 
         if (this.realtimeSongPtr !== 0) {
             try {
+                this._applyClippingPrevention(this.realtimeSongPtr);
                 this._applyTransposeSettings(this.realtimeSongPtr);
                 this._applyInstrumentPanningOverrides(this.realtimeSongPtr);
                 this._applyInstrumentAmplificationOverrides(this.realtimeSongPtr);
@@ -1191,6 +1288,7 @@ class TimidityPlayer {
                     this.lastDebugMessage = '';
                     this.songPtr = this.c.loadSong(streamPtr, optionsPtr); // Load song
                     if (this.songPtr !== 0) {
+                        this._applyClippingPrevention(this.songPtr);
                         this._applyTransposeSettings(this.songPtr);
                         this._applyInstrumentPanningOverrides(this.songPtr);
                         this._applyInstrumentAmplificationOverrides(this.songPtr);
@@ -1249,6 +1347,7 @@ class TimidityPlayer {
     play(offset = 0, options = {}) {
         if (!this.audioContext || this.songPtr === 0) return;
 
+        this._applyClippingPrevention(this.songPtr);
         this.c.startSong(this.songPtr); // Prepare song for playback
         this._applyChannelEffectsToSong(this.songPtr);
         if (offset > 0) this.seek(offset); // Seek if offset is provided
@@ -2450,6 +2549,7 @@ class TimidityPlayer {
             return null;
         }
 
+        this._applyClippingPrevention(renderSongPtr);
         this._applyTransposeSettings(renderSongPtr);
         this._applyInstrumentPanningOverrides(renderSongPtr);
         this._applyInstrumentAmplificationOverrides(renderSongPtr);
@@ -2912,6 +3012,7 @@ class TimidityPlayer {
                 this.audioContext.resume();
             }
 
+            this._applyClippingPrevention(this.realtimeSongPtr);
             const needsInstrumentLoad = this.c.noteOn(this.realtimeSongPtr, channel, bank, program, pitch, velocity, pan, bend, modulation, sustain);
 
             if (needsInstrumentLoad > 0) {

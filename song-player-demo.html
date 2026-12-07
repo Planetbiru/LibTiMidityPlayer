@@ -403,6 +403,7 @@ $('btn-init').onclick = async () => {
             patchUrlBase: window.patchUrlBase,
             bufferSize: 4096,
             sampleRate: 44100,
+            preventClipping: true,
         });
 
         setStatus('Initializing audio context + WASM…');

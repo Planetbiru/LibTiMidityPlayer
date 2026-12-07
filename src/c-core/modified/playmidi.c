@@ -1390,6 +1390,7 @@ static void skip_to(MidSong *song, sint32 until_time)
   if (song->current_sample > until_time)
     song->current_sample = 0;
 
+  song->clipping_gain = 1.0f;
   reset_midi(song);
   song->current_event = song->events;
   song->events_finished = 0;
@@ -1397,6 +1398,22 @@ static void skip_to(MidSong *song, sint32 until_time)
 
   if (until_time)
     seek_forward(song, until_time);
+}
+
+static double clipping_frame_peak(MidSong *song, sint32 frame, int channels)
+{
+  double peak = 0.0;
+  int side;
+
+  for (side = 0; side < channels; side++)
+    {
+      double magnitude = fabs((double)
+        song->common_buffer[frame * channels + side]);
+      if (magnitude > peak)
+        peak = magnitude;
+    }
+
+  return peak;
 }
 
 static void do_compute_data(MidSong *song, sint32 count)
@@ -1544,7 +1561,83 @@ static void do_compute_data(MidSong *song, sint32 count)
       for (c = 0; c < 16; c++)
         song->channel_effect_tail_remaining[c] = 0;
     }
-    
+
+  if (song->prevent_clipping)
+    {
+      const double clip_limit =
+        32766.0 * (double)(1 << (32 - 16 - GUARD_BITS));
+      const float release = 1.0f -
+        expf(-1.0f / ((float)song->rate * 0.08f));
+      sint32 lookahead = (sint32)((float)song->rate * 0.005f);
+      sint32 peak_queue[count];
+      double frame_peaks[count];
+      sint32 queue_head = 0, queue_tail = 0;
+      sint32 frame;
+      float attack_step;
+
+      for (frame = 0; frame < count; frame++)
+        frame_peaks[frame] =
+          clipping_frame_peak(song, frame, audio_channels);
+
+      if (lookahead < 1)
+        lookahead = 1;
+      if (lookahead >= count)
+        lookahead = count - 1;
+      attack_step = lookahead > 0 ? 1.0f / (float)lookahead : 1.0f;
+
+      for (frame = 0; frame <= lookahead; frame++)
+        {
+          double peak = frame_peaks[frame];
+          while (queue_tail > queue_head &&
+                 frame_peaks[peak_queue[queue_tail - 1]] <= peak)
+            queue_tail--;
+          peak_queue[queue_tail++] = frame;
+        }
+
+      for (frame = 0; frame < count; frame++)
+        {
+          double peak = frame_peaks[peak_queue[queue_head]];
+          double target_gain;
+          int side;
+
+          target_gain = peak > clip_limit ? clip_limit / peak : 1.0;
+          if (target_gain < song->clipping_gain)
+            {
+              song->clipping_gain -= attack_step;
+              if (song->clipping_gain < target_gain)
+                song->clipping_gain = (float)target_gain;
+            }
+          else
+            song->clipping_gain +=
+              (1.0f - song->clipping_gain) * release;
+
+          peak = frame_peaks[frame];
+          if (peak * song->clipping_gain > clip_limit)
+            song->clipping_gain = (float)(clip_limit / peak);
+
+          for (side = 0; side < audio_channels; side++)
+            {
+              int index = frame * audio_channels + side;
+              song->common_buffer[index] =
+                (sint32)((double)song->common_buffer[index] *
+                         song->clipping_gain);
+            }
+
+          while (queue_head < queue_tail &&
+                 peak_queue[queue_head] <= frame)
+            queue_head++;
+          if (frame + lookahead + 1 < count)
+            {
+              sint32 next_frame = frame + lookahead + 1;
+              peak = frame_peaks[next_frame];
+              while (queue_tail > queue_head &&
+                     frame_peaks[peak_queue[queue_tail - 1]] <= peak)
+                queue_tail--;
+              peak_queue[queue_tail++] = next_frame;
+            }
+        }
+    }
+
   /* Master Peak Tracking */
   if (audio_channels == 2) {
       for (i = 0; i < count * 2; i += 2) {
@@ -1960,6 +2053,19 @@ void mid_song_set_volume(MidSong *song, int volume)
 	recompute_amp(song, i);
 	apply_envelope_to_amp(song, i);
       }
+}
+
+void mid_song_set_clipping_prevention(MidSong *song, int enabled)
+{
+  if (song)
+    {
+      int prevent_clipping = enabled != 0;
+      if (song->prevent_clipping != prevent_clipping)
+        {
+          song->prevent_clipping = prevent_clipping;
+          song->clipping_gain = 1.0f;
+        }
+    }
 }
 
 void mid_song_set_transpose(MidSong *song, int semitones)
