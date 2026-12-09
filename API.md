@@ -523,7 +523,7 @@ player.sendEvent(player.ME_RESONANCE, 0, 96); // ME_RESONANCE is an internal eve
 - MIDI CC74/CC31/CC71 events in a file update these controls during realtime playback and offline rendering. `sendEvent(ME_BRIGHTNESS, channel, value)`, `sendEvent(ME_BASS, channel, value)`, and `sendEvent(ME_RESONANCE, channel, value)` apply them immediately.
 - `getChannelEffects(channel)` returns a copy of the last explicitly configured levels for that channel. MIDI-file automation is processed in the C core and does not change this saved JavaScript configuration.
 - `sendEvent(ME_REVERB, channel, value)` and `sendEvent(ME_CHORUS, channel, value)` provide immediate channel-specific updates suitable for DAW automation and live MIDI input.
-- `sendMessage()` also routes incoming MIDI CC71, CC74, CC31, CC91, and CC93 directly to the selected channel while playback continues.
+- `sendMessage()` also routes incoming MIDI CC71, CC74, CC31, CC91, CC93, and the RPN/Data Entry controllers CC101, CC100, CC6, and CC38 directly to the selected channel while playback continues.
 - `setEffects(reverb, chorus)` and the corresponding `setReverbLevel()` / `setChorusLevel()` methods remain as compatibility helpers that apply the same send levels to all 16 channels.
 - `supportsNativeEffects()` reports support for the existing per-channel reverb, chorus, brightness, and bass APIs. `supportsNativeResonance()` specifically checks for CC71 support.
 
@@ -660,6 +660,35 @@ Sends a MIDI Note On message. Dynamically downloads the instrument patch if it h
 ### `noteOff(channel, pitch)`
 Sends a MIDI Note Off message.
 
+### `sendMessage(selectedChannel, bank, program, event, sendBack = false)`
+Sends a raw Web MIDI input event to the synthesizer in real time. Use this to
+connect a `MIDIInput` device; the selected channel is used instead of the
+channel nibble in the incoming MIDI status byte.
+
+- **Parameters:**
+  - `selectedChannel` *(number)*: Destination MIDI channel, `0..15`.
+  - `bank` *(number)*: Bank used for incoming Note On messages.
+  - `program` *(number)*: Instrument program used for incoming Note On messages.
+  - `event` *(MIDIMessageEvent)*: Web MIDI event; MIDI bytes are read from
+    `event.data`.
+  - `sendBack` *(boolean)*: If `true`, emits `onNoteOn`/`onNoteOff` events for
+    note messages so the UI can update. Defaults to `false`.
+
+The method handles Note On/Off, Pitch Bend, volume (CC7), pan (CC10), expression
+(CC11), sustain (CC64), reverb (CC91), chorus (CC93), brightness (CC74), bass
+(CC31), and resonance (CC71). It also forwards CC101 (RPN MSB), CC100 (RPN
+LSB), CC6 (Data Entry MSB), CC38 (Data Entry LSB), and CC121 (Reset All
+Controllers) to the C core. Selecting RPN 0,0 and sending CC6/CC38 updates the
+selected channel's pitch bend range; e.g. CC101=0, CC100=0, CC6=12, CC38=0
+sets ±12 semitones.
+
+```javascript
+const input = midiAccess.inputs.values().next().value;
+input.addEventListener('midimessage', (event) => {
+  player.sendMessage(0, 0, 0, event);
+});
+```
+
 ### `setRealtimeInstrument(channel, program, bank = 0)`
 Loads the required patch, if needed, and makes the specified program available in the real-time synthesizer.
 - **Parameters:**
@@ -680,6 +709,22 @@ Loads the required patch, if needed, into the currently loaded song's synthesize
 Broadcasts a general MIDI event to the active synthesizer.
 - **Parameters:**
   - `eventType` *(number)*: Internal TiMidity event constant (e.g., `this.ME_PITCHWHEEL`).
+  - `channel` *(number)*: MIDI channel, `0..15`.
+  - `a`, `b` *(number)*: Event parameters. For `ME_PITCHWHEEL`, provide the
+    7-bit LSB and MSB separately. For `ME_CONTROL_CHANGE`, `a` is the CC number
+    and `b` its 7-bit value; this supports realtime RPN 0,0 using CC101, CC100,
+    CC6, and CC38.
+
+```javascript
+// Select RPN 0,0 and set the channel's pitch bend range to ±12 semitones.
+player.sendEvent(player.ME_CONTROL_CHANGE, 0, 101, 0);  // CC101: select RPN MSB 0
+player.sendEvent(player.ME_CONTROL_CHANGE, 0, 100, 0);  // CC100: select RPN LSB 0 (RPN 0,0)
+player.sendEvent(player.ME_CONTROL_CHANGE, 0, 6, 12);   // CC6: set range to 12 semitones
+player.sendEvent(player.ME_CONTROL_CHANGE, 0, 38, 0);   // CC38: set additional cents to 0
+
+// Apply a maximum positive pitch bend using the selected range.
+player.sendEvent(player.ME_PITCHWHEEL, 0, 127, 127);
+```
 
 ---
 

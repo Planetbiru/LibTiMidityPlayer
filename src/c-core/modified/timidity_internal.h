@@ -164,7 +164,9 @@ struct _MidChannel
   int bank, program, volume, sustain, panning, pitchbend, expression;
   int reverb_send, chorus_send, brightness, bass, resonance;
   int mono;	/* one note only on this channel -- not implemented yet */
-  int pitchsens;
+  int pitchsens, pitchcents;
+  int rpn_msb, rpn_lsb, nrpn_msb, nrpn_lsb, rpn_selected;
+  int pitchsens_override;
   float pitchfactor; /* precomputed pitch bend factor to save some fdiv's */
 };
 

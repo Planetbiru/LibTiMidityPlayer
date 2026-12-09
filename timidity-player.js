@@ -3245,7 +3245,8 @@ class TimidityPlayer {
 
     /**
      * Processes a raw Web MIDI API message and routes it to the real-time synthesizer.
-     * Automatically handles Note On, Note Off, Pitch Bend, and various Control Changes.
+     * Automatically handles Note On, Note Off, Pitch Bend, and supported Control Changes,
+     * including RPN 0,0 Pitch Bend Sensitivity.
      * @param {number} selectedChannel - The active channel selected in the UI.
      * @param {number} bank - The active bank.
      * @param {number} program - The active program (instrument).
@@ -3265,38 +3266,41 @@ class TimidityPlayer {
         switch (command) {
             case 9: // Note On
                 if (velocity > 0) {
-                    player.noteOn(channel, program, note, velocity, { bank: bank });
+                    this.noteOn(channel, program, note, velocity, { bank: bank });
                 } else {
-                    player.noteOff(channel, note);
+                    this.noteOff(channel, note);
                 }
                 break;
             case 8: // Note Off
-                player.noteOff(channel, note);
+                this.noteOff(channel, note);
                 break;
             case 14: // Pitch Bend
-                player.sendEvent(player.ME_PITCHWHEEL, channel, event.data[1], event.data[2]);
+                this.sendEvent(this.ME_PITCHWHEEL, channel, event.data[1], event.data[2]);
                 break;
             case 11: // Control Change
                 const cc = event.data[1];
                 const val = event.data[2];
                 if (cc === 7) { // Volume
-                    player.sendEvent(player.ME_MAINVOLUME, channel, val);
+                    this.sendEvent(this.ME_MAINVOLUME, channel, val);
                 } else if (cc === 10) { // Pan
-                    player.sendEvent(player.ME_PAN, channel, val);
+                    this.sendEvent(this.ME_PAN, channel, val);
                 } else if (cc === 64) { // Sustain
-                    player.sendEvent(player.ME_SUSTAIN, channel, val);
+                    this.sendEvent(this.ME_SUSTAIN, channel, val);
                 } else if (cc === 11) { // Expression
-                    player.sendEvent(player.ME_EXPRESSION, channel, val);
+                    this.sendEvent(this.ME_EXPRESSION, channel, val);
                 } else if (cc === 91) { // Reverb send
-                    player.sendEvent(player.ME_REVERB, channel, val);
+                    this.sendEvent(this.ME_REVERB, channel, val);
                 } else if (cc === 93) { // Chorus send
-                    player.sendEvent(player.ME_CHORUS, channel, val);
+                    this.sendEvent(this.ME_CHORUS, channel, val);
                 } else if (cc === 74) { // Brightness / treble
-                    player.sendEvent(player.ME_BRIGHTNESS, channel, val);
+                    this.sendEvent(this.ME_BRIGHTNESS, channel, val);
                 } else if (cc === 31) { // Bass boost
-                    player.sendEvent(player.ME_BASS, channel, val);
+                    this.sendEvent(this.ME_BASS, channel, val);
                 } else if (cc === 71) { // Resonance
-                    player.sendEvent(player.ME_RESONANCE, channel, val);
+                    this.sendEvent(this.ME_RESONANCE, channel, val);
+                } else if (cc === 101 || cc === 100 || cc === 6 || cc === 38 || cc === 121) {
+                    // RPN selection, Data Entry, and Reset All Controllers.
+                    this.sendEvent(this.ME_CONTROL_CHANGE, channel, cc, val);
                 }
                 break;
         }

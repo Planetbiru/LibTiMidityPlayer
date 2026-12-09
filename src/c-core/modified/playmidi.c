@@ -210,7 +210,16 @@ static void reset_midi(MidSong *song)
       /* The rest of these are unaffected by the Reset All Controllers event */
       song->channel[i].program=song->default_program;
       song->channel[i].panning=NO_PANNING;
-      song->channel[i].pitchsens=2;
+      if (!song->channel[i].pitchsens_override)
+        {
+          song->channel[i].pitchsens=2;
+          song->channel[i].pitchcents=0;
+        }
+      song->channel[i].rpn_msb=127;
+      song->channel[i].rpn_lsb=127;
+      song->channel[i].nrpn_msb=127;
+      song->channel[i].nrpn_lsb=127;
+      song->channel[i].rpn_selected=0;
       song->channel[i].bank=0; /* tone bank or drum set */
     }
   reset_voices(song);
@@ -810,11 +819,13 @@ static void recompute_freq(MidSong *song, int v)
       if (!(song->channel[song->voice[v].channel].pitchfactor))
 	{
 	  /* Damn. Somebody bent the pitch. */
-	  sint32 i=pb*song->channel[song->voice[v].channel].pitchsens;
-	  if (pb<0)
-	    i=-i;
-	  song->channel[song->voice[v].channel].pitchfactor=
-	    (float)(bend_fine[(i>>5) & 0xFF] * bend_coarse[i>>13]);
+	  MidChannel *channel = &song->channel[song->voice[v].channel];
+	  int magnitude = pb < 0 ? -pb : pb;
+	  double bend_range = channel->pitchsens + channel->pitchcents / 100.0;
+	  double bend_limit = pb > 0 ? 8191.0 : 8192.0;
+	  double semitones = magnitude * bend_range / bend_limit;
+	  channel->pitchfactor =
+	    (float)pow(2.0, semitones / 12.0);
 	}
       if (pb>0)
 	song->voice[v].frequency=
@@ -1215,9 +1226,8 @@ static void drop_sustain(MidSong *song)
       finish_note(song, i);
 }
 
-static void adjust_pitchbend(MidSong *song)
+static void adjust_pitchbend_channel(MidSong *song, int c)
 {
-  int c = song->current_event->channel;
   int i = song->voices;
 
   while (i--)
@@ -1225,6 +1235,78 @@ static void adjust_pitchbend(MidSong *song)
       {
 	recompute_freq(song, i);
       }
+}
+
+static void adjust_pitchbend(MidSong *song)
+{
+  adjust_pitchbend_channel(song, song->current_event->channel);
+}
+
+static int set_channel_pitch_bend_range(MidSong *song, int channel,
+                                        int semitones, int cents,
+                                        int user_override)
+{
+  if (!song || channel < 0 || channel >= 16 ||
+      semitones < 0 || semitones > 127 || cents < 0 || cents > 99)
+    return 0;
+
+  song->channel[channel].pitchsens = semitones;
+  song->channel[channel].pitchcents = cents;
+  song->channel[channel].pitchfactor = 0;
+  if (user_override)
+    song->channel[channel].pitchsens_override = 1;
+  adjust_pitchbend_channel(song, channel);
+  return 1;
+}
+
+static void handle_realtime_control_change(MidSong *song, int channel,
+                                           int controller, int value)
+{
+  MidChannel *state = &song->channel[channel];
+  int semitones = state->pitchsens;
+  int cents = state->pitchcents;
+
+  if (value < 0 || value > 127)
+    return;
+
+  switch (controller)
+    {
+    case 101:
+      state->rpn_selected=1;
+      state->rpn_msb=value;
+      return;
+    case 100:
+      state->rpn_selected=1;
+      state->rpn_lsb=value;
+      return;
+    case 99:
+      state->rpn_selected=2;
+      state->nrpn_msb=value;
+      return;
+    case 98:
+      state->rpn_selected=2;
+      state->nrpn_lsb=value;
+      return;
+    case 121:
+      state->rpn_selected=0;
+      state->rpn_msb=127;
+      state->rpn_lsb=127;
+      state->nrpn_msb=127;
+      state->nrpn_lsb=127;
+      reset_controllers(song, channel);
+      return;
+    case 6:
+    case 38:
+      if (state->rpn_selected != 1 ||
+          state->rpn_msb != 0 || state->rpn_lsb != 0)
+        return;
+      if (controller == 6)
+        semitones=value;
+      else
+        cents=value > 99 ? 99 : value;
+      set_channel_pitch_bend_range(song, channel, semitones, cents, 0);
+      return;
+    }
 }
 
 static void adjust_volume(MidSong *song)
@@ -1298,9 +1380,9 @@ static void seek_forward(MidSong *song, sint32 until_time)
 	  /* All notes stay off. Just handle the parameter changes. */
 
 	case ME_PITCH_SENS:
-	  song->channel[song->current_event->channel].pitchsens =
-	    song->current_event->a;
-	  song->channel[song->current_event->channel].pitchfactor = 0;
+	  set_channel_pitch_bend_range(song, song->current_event->channel,
+	                               (int)song->current_event->a,
+	                               (int)song->current_event->b, 0);
 	  break;
 
 	case ME_PITCHWHEEL:
@@ -1918,9 +2000,9 @@ size_t mid_song_read_wave(MidSong *song, sint8 *ptr, size_t size, int skip_callb
 
 	/* Effects affecting a single channel */
 	case ME_PITCH_SENS:
-	  song->channel[song->current_event->channel].pitchsens =
-	    song->current_event->a;
-	  song->channel[song->current_event->channel].pitchfactor = 0;
+	  set_channel_pitch_bend_range(song, song->current_event->channel,
+	                               (int)song->current_event->a,
+	                               (int)song->current_event->b, 0);
 	  break;
 
 	case ME_PITCHWHEEL:
@@ -2159,6 +2241,20 @@ int mid_song_get_active_voices(MidSong *song)
     return active;
 }
 
+int mid_song_get_pitch_bend_range(MidSong *song, int channel)
+{
+  if (!song || channel < 0 || channel >= 16)
+    return -1;
+  return song->channel[channel].pitchsens * 100 +
+         song->channel[channel].pitchcents;
+}
+
+int mid_song_set_pitch_bend_range(MidSong *song, int channel,
+                                  int semitones, int cents)
+{
+  return set_channel_pitch_bend_range(song, channel, semitones, cents, 1);
+}
+
 int mid_song_get_master_peak(MidSong *song, int channel, int reset)
 {
     int peak = 0;
@@ -2284,7 +2380,7 @@ void mid_note_off(MidSong *song, int channel, int note)
 
 void mid_send_event(MidSong *song, int type, int channel, int a, int b)
 {
-  if (!song || !song->playing) return;
+  if (!song || !song->playing || channel < 0 || channel >= 16) return;
   
   MidEvent e;
   e.type = type;
@@ -2297,8 +2393,11 @@ void mid_send_event(MidSong *song, int type, int channel, int a, int b)
 
   switch(e.type) {
     case ME_PITCH_SENS:
-      song->channel[channel].pitchsens = a;
-      song->channel[channel].pitchfactor = 0;
+      set_channel_pitch_bend_range(song, channel, a, b, 0);
+      break;
+
+    case ME_CONTROL_CHANGE:
+      handle_realtime_control_change(song, channel, a, b);
       break;
 
     case ME_PITCHWHEEL:
