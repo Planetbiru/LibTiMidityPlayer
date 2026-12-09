@@ -501,7 +501,7 @@ static void do_song_load(MidIStream *stream, MidSongOptions *options, MidSong **
   int i;
 
   *out = NULL;
-  if (!stream) return;
+  if (!stream && !skip_midi_read) return;
 
   if (options->rate < MIN_OUTPUT_RATE || options->rate > MAX_OUTPUT_RATE) {
     DEBUG_MSG("Bad sample rate %d\n",options->rate);
@@ -527,6 +527,10 @@ static void do_song_load(MidIStream *stream, MidSongOptions *options, MidSong **
   song = (MidSong *)timi_calloc(1, sizeof(MidSong));
   if (!song) return;
   init_instrument_overrides(song);
+
+  for (i = 0; i < 16; i++) {
+    song->channel[i].pitchsens = 2;
+  }
 
   for (i = 0; i < 128; i++) {
     if (master_tonebank[i]) {

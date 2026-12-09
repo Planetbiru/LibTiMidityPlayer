@@ -19,6 +19,8 @@ The changes in this release were specifically made to meet the requirements for 
 ### Added
 
 **C API / Core Engine**
+- Added per-channel MIDI RPN 0,0 Pitch Bend Sensitivity, including semitone/cents Data Entry, realtime control-change handling, and pitch-bend range get/set APIs.
+- Fixed same-tick MIDI event ordering so RPN Data Entry MSB/LSB values are applied in stream order, and allowed `mid_song_create` to initialize a realtime synthesizer without a MIDI stream.
 - Added per-song `mid_song_set_clipping_prevention` with a 5 ms look-ahead limiter, gradual gain attack, and 80 ms release to control peaks while leaving audio below the clipping threshold unchanged.
 - `timidity.cfg` patch entries support `amp=0..800` as a gain percentage; unspecified patch gain remains at the normal `100` (1.0x) level.
 - Added per-song melody and drum amplification override/reset APIs. Overrides update active voices and default to each entry's configured `amp` when reset.

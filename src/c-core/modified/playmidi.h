@@ -82,6 +82,8 @@
 extern int mid_note_on(MidSong *song, int channel, int bank, int program, int note, int velocity, int pan, int bend, int modulation, int sustain);
 extern void mid_note_off(MidSong *song, int channel, int note);
 extern void mid_send_event(MidSong *song, int type, int channel, int a, int b);
+extern int mid_song_get_pitch_bend_range(MidSong *song, int channel);
+extern int mid_song_set_pitch_bend_range(MidSong *song, int channel, int semitones, int cents);
 extern int mid_song_set_channel_effects(MidSong *song, int channel, int reverb, int chorus);
 extern int mid_song_set_channel_reverb(MidSong *song, int channel, int reverb);
 extern int mid_song_set_channel_chorus(MidSong *song, int channel, int chorus);

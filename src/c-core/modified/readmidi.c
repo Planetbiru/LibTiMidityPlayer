@@ -125,12 +125,18 @@ static int read_meta_data(MidIStream *stream, MidSong *song, sint32 len, uint8 t
 
 #define MAGIC_EOT ((MidEventList *)(-1))
 
+typedef struct
+{
+  uint8 rpn_msb[16], rpn_lsb[16], nrpn_msb[16], nrpn_lsb[16];
+  uint8 selected[16], pitch_semitones[16], pitch_cents[16];
+} MidiParameterState;
+
 /* Read a MIDI event, returning a freshly allocated element that can
    be linked to the event list */
-static MidEventList *read_midi_event(MidIStream *stream, MidSong *song)
+static MidEventList *read_midi_event(MidIStream *stream, MidSong *song,
+                                     MidiParameterState *parameters)
 {
   static uint8 laststatus, lastchan;
-  static uint8 nrpn=0, rpn_msb[16], rpn_lsb[16]; /* one per channel */
   uint8 me, type, a,b,c;
   sint32 len;
 #define MIDIEVENT(at,t,ch,pa,pb)				\
@@ -233,7 +239,14 @@ static MidEventList *read_midi_event(MidIStream *stream, MidSong *song)
 		  case 31: control=ME_BASS; break;
 		  case 71: control=ME_RESONANCE; break;
 		  case 120: control=ME_ALL_SOUNDS_OFF; break;
-		  case 121: control=ME_RESET_CONTROLLERS; break;
+		  case 121:
+		    parameters->selected[lastchan]=0;
+		    parameters->rpn_msb[lastchan]=127;
+		    parameters->rpn_lsb[lastchan]=127;
+		    parameters->nrpn_msb[lastchan]=127;
+		    parameters->nrpn_lsb[lastchan]=127;
+		    control=ME_RESET_CONTROLLERS;
+		    break;
 		  case 123: control=ME_ALL_NOTES_OFF; break;
 
 		  /* These should be the SCC-1 tone bank switch
@@ -253,33 +266,42 @@ static MidEventList *read_midi_event(MidIStream *stream, MidSong *song)
 #endif
 		    break;
 
-		  case 100: nrpn=0; rpn_msb[lastchan]=b; break;
-		  case 101: nrpn=0; rpn_lsb[lastchan]=b; break;
-		  case 99: nrpn=1; rpn_msb[lastchan]=b; break;
-		  case 98: nrpn=1; rpn_lsb[lastchan]=b; break;
+		  case 100:
+		    parameters->selected[lastchan]=1;
+		    parameters->rpn_lsb[lastchan]=b;
+		    break;
+		  case 101:
+		    parameters->selected[lastchan]=1;
+		    parameters->rpn_msb[lastchan]=b;
+		    break;
+		  case 98:
+		    parameters->selected[lastchan]=2;
+		    parameters->nrpn_lsb[lastchan]=b;
+		    break;
+		  case 99:
+		    parameters->selected[lastchan]=2;
+		    parameters->nrpn_msb[lastchan]=b;
+		    break;
 
 		  case 6:
-		    if (nrpn)
+		  case 38:
+		    if (parameters->selected[lastchan] == 1 &&
+			parameters->rpn_msb[lastchan] == 0 &&
+			parameters->rpn_lsb[lastchan] == 0)
 		      {
-			DEBUG_MSG("(Data entry (MSB) for NRPN %02x,%02x: %d)\n",
-				rpn_msb[lastchan], rpn_lsb[lastchan], b);
-			break;
+			if (a == 6)
+			  parameters->pitch_semitones[lastchan]=b;
+			else
+			  parameters->pitch_cents[lastchan]=b > 99 ? 99 : b;
+			MIDIEVENT(song->at, ME_PITCH_SENS, lastchan,
+				  parameters->pitch_semitones[lastchan],
+				  parameters->pitch_cents[lastchan]);
 		      }
-
-		    switch((rpn_msb[lastchan]<<8) | rpn_lsb[lastchan])
+		    else if (parameters->selected[lastchan] == 2)
 		      {
-		      case 0x0000: /* Pitch bend sensitivity */
-			control=ME_PITCH_SENS;
-			break;
-
-		      case 0x7F7F: /* RPN reset */
-			/* reset pitch bend sensitivity to 2 */
-			MIDIEVENT(song->at, ME_PITCH_SENS, lastchan, 2, 0);
-
-		      default:
-			DEBUG_MSG("(Data entry (MSB) for RPN %02x,%02x: %d)\n",
-				rpn_msb[lastchan], rpn_lsb[lastchan], b);
-			break;
+			DEBUG_MSG("(Data entry for NRPN %02x,%02x: %d)\n",
+				  parameters->nrpn_msb[lastchan],
+				  parameters->nrpn_lsb[lastchan], b);
 		      }
 		    break;
 
@@ -347,7 +369,8 @@ static void add_event_to_list(MidSong *song, MidEventList *new_event) {
 }
 /* Read a midi track into the linked list, either merging with any previous
    tracks or appending to them. */
-static int read_track(MidIStream *stream, MidSong *song, int append)
+static int read_track(MidIStream *stream, MidSong *song, int append,
+                      MidiParameterState *parameters)
 {
   MidEventList *meep = song->evlist;
   MidEventList *next, *newlist;
@@ -381,7 +404,7 @@ static int read_track(MidIStream *stream, MidSong *song, int append)
 
   for (;;)
     {
-      if (!(newlist=read_midi_event(stream, song))) /* Some kind of error  */
+      if (!(newlist=read_midi_event(stream, song, parameters))) /* Some kind of error  */
 	return -2;
 
       if (newlist==MAGIC_EOT) /* End-of-track Hack. */
@@ -395,7 +418,7 @@ static int read_track(MidIStream *stream, MidSong *song, int append)
 	}
 
       next=meep->next;
-      while (next && (next->event.time < newlist->event.time))
+      while (next && (next->event.time <= newlist->event.time))
 	{
 	  meep=next;
 	  next=meep->next;
@@ -596,6 +619,17 @@ MidEvent *read_midi_file(MidIStream *stream, MidSong *song, sint32 *count, sint3
   sint16 format, tracks, divisions_tmp;
   int i;
   char tmp[4];
+  MidiParameterState parameters;
+
+  memset(&parameters, 0, sizeof(parameters));
+  for (i=0; i<16; i++)
+    {
+      parameters.rpn_msb[i]=127;
+      parameters.rpn_lsb[i]=127;
+      parameters.nrpn_msb[i]=127;
+      parameters.nrpn_lsb[i]=127;
+      parameters.pitch_semitones[i]=2;
+    }
 
   song->event_count=0;
   song->at=0;
@@ -682,7 +716,7 @@ MidEvent *read_midi_file(MidIStream *stream, MidSong *song, sint32 *count, sint3
     {
     case 0:
       song->current_track = 0;
-      if (read_track(stream, song, 0))
+      if (read_track(stream, song, 0, &parameters))
 	{
 	  free_midi_list(song);
 	  return NULL;
@@ -692,7 +726,7 @@ MidEvent *read_midi_file(MidIStream *stream, MidSong *song, sint32 *count, sint3
     case 1:
       for (i=0; i<tracks; i++) {
         song->current_track = i;
-	if (read_track(stream, song, 0))
+	if (read_track(stream, song, 0, &parameters))
 	  {
 	    free_midi_list(song);
 	    return NULL;
@@ -703,7 +737,7 @@ MidEvent *read_midi_file(MidIStream *stream, MidSong *song, sint32 *count, sint3
     case 2: /* We simply play the tracks sequentially */
       for (i=0; i<tracks; i++) {
         song->current_track = i;
-	if (read_track(stream, song, 1))
+	if (read_track(stream, song, 1, &parameters))
 	  {
 	    free_midi_list(song);
 	    return NULL;

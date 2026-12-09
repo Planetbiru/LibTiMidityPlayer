@@ -230,6 +230,8 @@ extern "C" {
  */
   TIMI_EXPORT extern MidSong *mid_song_load (MidIStream *stream,
                                              MidSongOptions *options);
+/* Create an empty song for realtime synthesis. */
+  TIMI_EXPORT extern MidSong *mid_song_create (MidSongOptions *options);
 
 /* Load MIDI song with specified DLS patches
  * No longer supported:  Always returns NULL.
@@ -278,6 +280,19 @@ extern "C" {
   TIMI_EXPORT extern int mid_song_set_channel_resonance (MidSong *song,
                                                           int channel,
                                                           int resonance);
+
+/* Get a channel's pitch bend range in cents (200 means +/- 2 semitones).
+ * Returns -1 for an invalid song or channel.
+ */
+  TIMI_EXPORT extern int mid_song_get_pitch_bend_range (MidSong *song,
+                                                         int channel);
+/* Set a channel's pitch bend range. Semitones must be 0..127 and cents 0..99.
+ * Returns nonzero on success. The setting is retained across playback resets.
+ */
+  TIMI_EXPORT extern int mid_song_set_pitch_bend_range (MidSong *song,
+                                                         int channel,
+                                                         int semitones,
+                                                         int cents);
 
 /* Set the same reverb and chorus sends on every channel (compatibility API).
  */
