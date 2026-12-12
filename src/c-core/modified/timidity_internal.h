@@ -162,7 +162,7 @@ typedef struct _MidChannel MidChannel;
 struct _MidChannel
 {
   int bank, program, volume, sustain, panning, pitchbend, expression;
-  int reverb_send, chorus_send, brightness, bass, resonance;
+  int reverb_send, chorus_send, brightness, bass, resonance, stereo_delay;
   int mono;	/* one note only on this channel -- not implemented yet */
   int pitchsens, pitchcents;
   int rpn_msb, rpn_lsb, nrpn_msb, nrpn_lsb, rpn_selected;
@@ -265,6 +265,10 @@ struct _MidSong
   sample_t *resample_buffer;
   sint32 *common_buffer;
   sint32 *channel_buffer;
+  sint32 *stereo_delay_buffer;
+  int stereo_delay_buffer_length;
+  int stereo_delay_buffer_position[16];
+  sint32 stereo_delay_tail_remaining[16];
   /* These would both fit into 32 bits, but they are often added in
      large multiples, so it's simpler to have two roomy ints */
   /* samples per MIDI delta-t */

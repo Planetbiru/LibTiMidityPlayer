@@ -48,6 +48,7 @@ The changes in this release were specifically made to meet the requirements for 
 - Added per-channel **Reverb (MIDI CC 91)** and **Chorus (MIDI CC 93)** sends. Each effect can be controlled independently through MIDI automation, real-time events, and offline rendering; channel DSP is applied before the master mix.
 - Added `mid_song_set_channel_effects`, `mid_song_set_channel_reverb`, and `mid_song_set_channel_chorus` for combined or independent channel-send updates.
 - Added per-channel resonance (`MIDI CC71`) to the C core, live MIDI input, offline rendering, and JavaScript APIs.
+- Added `mid_song_set_channel_stereo_delay` and Planetbiru Composer CC102 stereo micro-delay: a per-channel, one-way 0–20 ms right-channel delay in PCM rendering, with no feedback or repeats.
 - Added **Event Callback** hook (`mid_song_set_event_callback`) to forward specific MIDI events (Note On/Off, Control Changes, lyric changes, tempo, meta-events) back to the JavaScript layer during the audio rendering loop.
 - Added **Debug Callback** hook (`mid_set_debug_msg_callback`) and `timi_debug_msg` in `common.c` to bridge internal libTiMidity debug output to the web browser console instead of `stderr`.
 
@@ -61,6 +62,7 @@ The changes in this release were specifically made to meet the requirements for 
 - Added the `sendEvent()` method to forward DAW slider/control interactions simultaneously to `songPtr` (main song) and `realtimeSongPtr` (real-time synth).
 - Added `setChannelEffects()`, `setChannelReverbLevel()`, `setChannelChorusLevel()`, and `getChannelEffects()` for independent per-channel effect sends. MIDI CC91/CC93 and live DAW events update the selected channel without reloading the song.
 - Added `setChannelResonance()` and `ME_RESONANCE` for direct JavaScript control of per-channel MIDI CC71 resonance.
+- Added `setChannelStereoDelay()` and `ME_STEREO_DELAY` for live per-channel CC102 control from application code; Web MIDI CC102 input is routed through the same API.
 - Extended `setTranspose(semitones, options)` with optional bass reservation (`bassReserveEnabled`, `bassInstruments`, and `bassRange`). It applies to MIDI playback, real-time `noteOn`, offline renders, and stem exports; bass reservation is disabled by default and defaults to GM programs 32–39 in MIDI pitch range 28–55.
 - Added `setChannelMute(channel, mute)` method to toggle the mute state of any MIDI channel.
 - Added `setTrackMute(track, mute)` method to toggle the mute state of any MIDI track.
