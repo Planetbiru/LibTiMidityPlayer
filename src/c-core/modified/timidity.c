@@ -585,6 +585,12 @@ static void do_song_load(MidIStream *stream, MidSongOptions *options, MidSong **
   if (!song->common_buffer) goto fail;
   song->channel_buffer = (sint32 *) timi_malloc(options->buffer_size * 2 * sizeof(sint32));
   if (!song->channel_buffer) goto fail;
+  song->stereo_delay_buffer_length = options->channels == 1
+    ? 1 : (int)(((uint64)song->rate * 20 + 500) / 1000) + 1;
+  song->stereo_delay_buffer =
+    (sint32 *) timi_calloc(16 * (size_t)song->stereo_delay_buffer_length,
+                           sizeof(sint32));
+  if (!song->stereo_delay_buffer) goto fail;
 
   song->bytes_per_sample = 2;
   if (song->encoding & PE_16BIT)
@@ -689,6 +695,7 @@ void mid_song_free(MidSong *song)
   }
 
   mid_song_free_effects(song);
+  timi_free(song->stereo_delay_buffer);
   timi_free(song->channel_buffer);
   song->channel_buffer = NULL;
   timi_free(song->common_buffer);

@@ -88,6 +88,12 @@ static sint32 effect_tail_limit(MidSong *song, int channel);
 static void refresh_effect_tail_remaining(MidSong *song);
 static void adjust_panning_channel(MidSong *song, int channel);
 static void update_voice_panning(MidSong *song, int voice_index);
+static int stereo_delay_samples(MidSong *song, int value);
+static void set_channel_stereo_delay(MidSong *song, int channel, int value);
+static void process_channel_stereo_delay(MidSong *song, int channel,
+                                         sint32 *buffer, int count,
+                                         int audio_channels);
+static int stereo_delay_has_tail(MidSong *song);
 
 #define PAN_OVERRIDE_USE_CONFIG -2
 
@@ -190,6 +196,7 @@ static void reset_controllers(MidSong *song, int c)
   song->channel[c].brightness=0;
   song->channel[c].bass=0;
   song->channel[c].resonance=0;
+  set_channel_stereo_delay(song, c, 0);
   song->brightness_lowpass[c][0]=0.0f;
   song->brightness_lowpass[c][1]=0.0f;
   song->bass_lowpass[c][0]=0.0f;
@@ -199,6 +206,79 @@ static void reset_controllers(MidSong *song, int c)
     clear_channel_effect_buffers(song, c, 1, 1);
   song->channel_effect_tail_remaining[c] = 0;
   refresh_effect_tail_remaining(song);
+}
+
+static int stereo_delay_samples(MidSong *song, int value)
+{
+  return (int)(((uint64)song->rate * value * 20 + 63500) / 127000);
+}
+
+static void set_channel_stereo_delay(MidSong *song, int channel, int value)
+{
+  MidChannel *state = &song->channel[channel];
+  if (state->stereo_delay == value && value != 0)
+    return;
+
+  state->stereo_delay = value;
+  if (value == 0 && song->stereo_delay_buffer)
+    {
+      memset(song->stereo_delay_buffer +
+             channel * song->stereo_delay_buffer_length, 0,
+             song->stereo_delay_buffer_length * sizeof(sint32));
+      song->stereo_delay_buffer_position[channel] = 0;
+      song->stereo_delay_tail_remaining[channel] = 0;
+    }
+}
+
+int mid_song_set_channel_stereo_delay(MidSong *song, int channel, int delay)
+{
+  if (!song || channel < 0 || channel >= 16 || delay < 0 || delay > 127)
+    return 0;
+
+  set_channel_stereo_delay(song, channel, delay);
+  return 1;
+}
+
+static void process_channel_stereo_delay(MidSong *song, int channel,
+                                         sint32 *buffer, int count,
+                                         int audio_channels)
+{
+  int delay_samples, position, frame;
+  int buffer_length;
+  sint32 *delay_buffer;
+
+  if (audio_channels != 2 || song->channel[channel].stereo_delay == 0)
+    return;
+
+  delay_samples = stereo_delay_samples(song,
+                                       song->channel[channel].stereo_delay);
+  buffer_length = song->stereo_delay_buffer_length;
+  position = song->stereo_delay_buffer_position[channel];
+  delay_buffer = song->stereo_delay_buffer + channel * buffer_length;
+
+  for (frame = 0; frame < count; frame++)
+    {
+      int read_position;
+      delay_buffer[position] = buffer[frame * 2 + 1];
+      read_position = position + buffer_length - delay_samples;
+      if (read_position >= buffer_length)
+        read_position -= buffer_length;
+      buffer[frame * 2 + 1] = delay_buffer[read_position];
+      position++;
+      if (position == buffer_length)
+        position = 0;
+    }
+
+  song->stereo_delay_buffer_position[channel] = position;
+}
+
+static int stereo_delay_has_tail(MidSong *song)
+{
+  int channel;
+  for (channel = 0; channel < 16; channel++)
+    if (song->stereo_delay_tail_remaining[channel] > 0)
+      return 1;
+  return 0;
 }
 
 static void reset_midi(MidSong *song)
@@ -360,6 +440,12 @@ static void reset_song_effects(MidSong *song)
     {
       clear_channel_effect_buffers(song, channel, 1, 1);
       song->channel_effect_tail_remaining[channel] = 0;
+      if (song->stereo_delay_buffer)
+        memset(song->stereo_delay_buffer +
+               channel * song->stereo_delay_buffer_length, 0,
+               song->stereo_delay_buffer_length * sizeof(sint32));
+      song->stereo_delay_buffer_position[channel] = 0;
+      song->stereo_delay_tail_remaining[channel] = 0;
     }
   song->effect_tail_remaining = 0;
 }
@@ -1295,6 +1381,9 @@ static void handle_realtime_control_change(MidSong *song, int channel,
       state->nrpn_lsb=127;
       reset_controllers(song, channel);
       return;
+    case 102:
+      set_channel_stereo_delay(song, channel, value);
+      return;
     case 6:
     case 38:
       if (state->rpn_selected != 1 ||
@@ -1446,6 +1535,11 @@ static void seek_forward(MidSong *song, sint32 until_time)
 	                                 song->current_event->a);
 	  break;
 
+	case ME_STEREO_DELAY:
+	  set_channel_stereo_delay(song, song->current_event->channel,
+	                           song->current_event->a);
+	  break;
+
 	case ME_RESET_CONTROLLERS:
 	  reset_controllers(song, song->current_event->channel);
 	  break;
@@ -1504,6 +1598,34 @@ static void do_compute_data(MidSong *song, sint32 count)
   int channel;
   int any_effect_send = 0;
   int audio_channels = (song->encoding & PE_MONO) ? 1 : 2;
+  int max_delay_samples = song->stereo_delay_buffer_length - 1;
+
+  for (channel = 0; channel < 16; channel++)
+    {
+      int has_channel_audio =
+        song->channel_effect_tail_remaining[channel] > 0;
+      if (audio_channels == 2 && song->channel[channel].stereo_delay > 0)
+        {
+          for (i = 0; i < song->voices; i++)
+            if (song->voice[i].status != VOICE_FREE &&
+                song->voice[i].channel == channel)
+              {
+                has_channel_audio = 1;
+                break;
+              }
+          if (has_channel_audio)
+            song->stereo_delay_tail_remaining[channel] = max_delay_samples;
+          else
+            {
+              song->stereo_delay_tail_remaining[channel] -= count;
+              if (song->stereo_delay_tail_remaining[channel] < 0)
+                song->stereo_delay_tail_remaining[channel] = 0;
+            }
+        }
+      else
+        song->stereo_delay_tail_remaining[channel] = 0;
+    }
+
   memset(song->common_buffer, 0, count * audio_channels * 4);
   for (channel = 0; channel < 16; channel++)
     if (song->channel[channel].reverb_send || song->channel[channel].chorus_send)
@@ -1515,7 +1637,9 @@ static void do_compute_data(MidSong *song, sint32 count)
         {
           if (song->channel[channel].brightness == 0 &&
               song->channel[channel].bass == 0 &&
-              song->channel[channel].resonance == 0)
+              song->channel[channel].resonance == 0 &&
+              (audio_channels != 2 ||
+               song->channel[channel].stereo_delay == 0))
             {
               for (i = 0; i < song->voices; i++)
                 if (song->voice[i].status != VOICE_FREE &&
@@ -1542,6 +1666,9 @@ static void do_compute_data(MidSong *song, sint32 count)
                 process_channel_resonance(song, channel,
                                           song->channel_buffer, count,
                                           audio_channels);
+              process_channel_stereo_delay(song, channel,
+                                           song->channel_buffer, count,
+                                           audio_channels);
               for (i = 0; i < sample_count; i++)
                 song->common_buffer[i] += song->channel_buffer[i];
             }
@@ -1556,7 +1683,9 @@ static void do_compute_data(MidSong *song, sint32 count)
             {
               if (song->channel[channel].brightness == 0 &&
                   song->channel[channel].bass == 0 &&
-                  song->channel[channel].resonance == 0)
+                  song->channel[channel].resonance == 0 &&
+                  (audio_channels != 2 ||
+                   song->channel[channel].stereo_delay == 0))
                 {
                   for (i = 0; i < song->voices; i++)
                     if (song->voice[i].status != VOICE_FREE &&
@@ -1583,6 +1712,9 @@ static void do_compute_data(MidSong *song, sint32 count)
                     process_channel_resonance(song, channel,
                                               song->channel_buffer, count,
                                               audio_channels);
+                  process_channel_stereo_delay(song, channel,
+                                               song->channel_buffer, count,
+                                               audio_channels);
                   for (i = 0; i < sample_count; i++)
                     song->common_buffer[i] += song->channel_buffer[i];
                 }
@@ -1615,7 +1747,8 @@ static void do_compute_data(MidSong *song, sint32 count)
                                           audio_channels);
 
               if (has_channel_voices ||
-                  song->channel_effect_tail_remaining[channel] > 0)
+                  song->channel_effect_tail_remaining[channel] > 0 ||
+                  song->stereo_delay_tail_remaining[channel] > 0)
                 {
                   process_song_effects(song, channel, song->channel_buffer,
                                        count, audio_channels);
@@ -1628,6 +1761,9 @@ static void do_compute_data(MidSong *song, sint32 count)
                       if (song->channel_effect_tail_remaining[channel] < 0)
                         song->channel_effect_tail_remaining[channel] = 0;
                     }
+                  process_channel_stereo_delay(song, channel,
+                                               song->channel_buffer, count,
+                                               audio_channels);
                   for (i = 0; i < sample_count; i++)
                     song->common_buffer[i] += song->channel_buffer[i];
                 }
@@ -1945,7 +2081,7 @@ size_t mid_song_read_wave(MidSong *song, sint8 *ptr, size_t size, int skip_callb
      needs to be produced. The final block is returned by the call that
      releases the last voice below. */
   if (song->events_finished && mid_song_get_active_voices(song) == 0 &&
-      song->effect_tail_remaining == 0)
+      song->effect_tail_remaining == 0 && !stereo_delay_has_tail(song))
     {
       song->playing = 0;
       return 0;
@@ -2074,6 +2210,11 @@ size_t mid_song_read_wave(MidSong *song, sint8 *ptr, size_t size, int skip_callb
 	                                 song->current_event->a);
 	  break;
 
+	case ME_STEREO_DELAY:
+	  set_channel_stereo_delay(song, song->current_event->channel,
+	                           song->current_event->a);
+	  break;
+
 	case ME_RESET_CONTROLLERS:
 	  reset_controllers(song, song->current_event->channel);
 	  break;
@@ -2112,7 +2253,7 @@ size_t mid_song_read_wave(MidSong *song, sint8 *ptr, size_t size, int skip_callb
       compute_data(song, &ptr, song->current_event->time-song->current_sample);
   } while ( song->current_sample < end_sample );
   if (song->events_finished && mid_song_get_active_voices(song) == 0 &&
-      song->effect_tail_remaining == 0)
+      song->effect_tail_remaining == 0 && !stereo_delay_has_tail(song))
     song->playing = 0;
 
   return (song->current_sample - start_sample) * song->bytes_per_sample;
@@ -2447,6 +2588,10 @@ void mid_send_event(MidSong *song, int type, int channel, int a, int b)
       mid_song_set_channel_resonance(song, channel, a);
       break;
 
+    case ME_STEREO_DELAY:
+      set_channel_stereo_delay(song, channel, a);
+      break;
+
     case ME_PROGRAM:
       if (ISDRUMCHANNEL(song, channel))
         song->channel[channel].bank = a;
@@ -2521,11 +2666,9 @@ sint32 mid_song_get_controller_value_at_tick(MidSong *song, int channel, int cc,
     temp_channel_state.brightness = 0;
     temp_channel_state.bass = 0;
     temp_channel_state.resonance = 0;
+    temp_channel_state.stereo_delay = 0;
     temp_channel_state.pitchbend = 0x2000;
     temp_channel_state.panning = 64; /* Center panning */
-    /* We don't have dedicated fields for other CCs, so we can't track them yet.
-       This would require extending the MidChannel struct.
-       For now, we will handle the ones that are tracked. */
 
     /* Iterate through events up to the specified tick */
     while (e->type != ME_EOT && e->time <= tick)
@@ -2564,6 +2707,9 @@ sint32 mid_song_get_controller_value_at_tick(MidSong *song, int channel, int cc,
             case ME_RESONANCE:
                 temp_channel_state.resonance = e->a;
                 break;
+            case ME_STEREO_DELAY:
+                temp_channel_state.stereo_delay = e->a;
+                break;
             case ME_RESET_CONTROLLERS:
                 temp_channel_state.volume = 90;
                 temp_channel_state.expression = 127;
@@ -2574,6 +2720,7 @@ sint32 mid_song_get_controller_value_at_tick(MidSong *song, int channel, int cc,
                 temp_channel_state.brightness = 0;
                 temp_channel_state.bass = 0;
                 temp_channel_state.resonance = 0;
+                temp_channel_state.stereo_delay = 0;
                 break;
             /* Ignore events that do not represent tracked controllers. */
             }
@@ -2602,6 +2749,8 @@ sint32 mid_song_get_controller_value_at_tick(MidSong *song, int channel, int cc,
         return temp_channel_state.bass;
     case 71: /* Resonance */
         return temp_channel_state.resonance;
+    case 102: /* Stereo Delay */
+        return temp_channel_state.stereo_delay;
     case 256: /* Pitch Bend - Using a custom CC number for this special case */
         return temp_channel_state.pitchbend;
     default:

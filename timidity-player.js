@@ -96,7 +96,7 @@ class TimidityPlayer {
         this.graphicEqualizerExternalOutput = null;
         this.reverbLevel = 0;
         this.chorusLevel = 0;
-        this.channelEffects = Array.from({ length: 16 }, () => ({ reverb: 0, chorus: 0, brightness: 0, bass: 0, resonance: 0 }));
+        this.channelEffects = Array.from({ length: 16 }, () => ({ reverb: 0, chorus: 0, brightness: 0, bass: 0, resonance: 0, stereoDelay: 0 }));
         this.audioBufferPtr = 0;
         this.audioBufferCapacity = 0;
         this.songPtr = 0; // Pointer to the C MidSong object
@@ -148,6 +148,7 @@ class TimidityPlayer {
         this.ME_BRIGHTNESS          = 20;
         this.ME_BASS                = 21;
         this.ME_RESONANCE           = 22;
+        this.ME_STEREO_DELAY        = 23;
 
         // If the WebAssembly module has already finished initializing, set up the C bindings immediately.
         if (this.Module.timidityReady) {
@@ -303,6 +304,9 @@ class TimidityPlayer {
                 : null,
             setChannelResonance: typeof this.Module._mid_song_set_channel_resonance === 'function'
                 ? cwrap('mid_song_set_channel_resonance', 'number', ['number', 'number', 'number'])
+                : null,
+            setChannelStereoDelay: typeof this.Module._mid_song_set_channel_stereo_delay === 'function'
+                ? cwrap('mid_song_set_channel_stereo_delay', 'number', ['number', 'number', 'number'])
                 : null,
         };
 
@@ -656,6 +660,7 @@ class TimidityPlayer {
      *   brightnessMap: Array<Array<{tick: number, channel: number, value: number}>>,
      *   bassMap: Array<Array<{tick: number, channel: number, value: number}>>,
      *   resonanceMap: Array<Array<{tick: number, channel: number, value: number}>>,
+     *   stereoDelayMap: Array<Array<{tick: number, channel: number, value: number}>>,
      *   bankMsbMap: Array<Array<{tick: number, channel: number, value: number}>>,
      *   bankLsbMap: Array<Array<{tick: number, channel: number, value: number}>>
      * }} Parsed timing, meter, track, and instrumentation metadata for the song.
@@ -676,6 +681,7 @@ class TimidityPlayer {
      *   - `brightnessMap[ch]` — Brightness (CC 74) events for channel `ch`, sorted by tick.
      *   - `bassMap[ch]` — Bass (CC 31) events for channel `ch`, sorted by tick.
      *   - `resonanceMap[ch]` — Resonance (CC 71) events for channel `ch`, sorted by tick.
+     *   - `stereoDelayMap[ch]` — Stereo delay (CC 102) events for channel `ch`, sorted by tick.
      *   - `bankMsbMap[ch]` — Bank Select MSB (CC 0) events for channel `ch`, sorted by tick.
      *   - `bankLsbMap[ch]` — Bank Select LSB (CC 32) events for channel `ch`, sorted by tick.
      * @throws {Error} If the data does not begin with a valid `MThd` header chunk.
@@ -713,6 +719,7 @@ class TimidityPlayer {
         const brightnessEvents = [];
         const bassEvents = [];
         const resonanceEvents = [];
+        const stereoDelayEvents = [];
         const bankMsbEvents = [];
         const bankLsbEvents = [];
         let maxTick = 0;
@@ -791,6 +798,8 @@ class TimidityPlayer {
                                 bassEvents.push({ tick: absTick, channel: ch, value: d2 });
                             } else if (d1 === 71) {
                                 resonanceEvents.push({ tick: absTick, channel: ch, value: d2 });
+                            } else if (d1 === 102) {
+                                stereoDelayEvents.push({ tick: absTick, channel: ch, value: d2 });
                             } else if (d1 === 0) {
                                 bankMsbEvents.push({ tick: absTick, channel: ch, value: d2 });
                             } else if (d1 === 32) {
@@ -826,6 +835,7 @@ class TimidityPlayer {
         const brightnessMap = buildChannelMap(brightnessEvents);
         const bassMap = buildChannelMap(bassEvents);
         const resonanceMap = buildChannelMap(resonanceEvents);
+        const stereoDelayMap = buildChannelMap(stereoDelayEvents);
         const bankMsbMap = buildChannelMap(bankMsbEvents);
         const bankLsbMap = buildChannelMap(bankLsbEvents);
 
@@ -888,7 +898,7 @@ class TimidityPlayer {
         }
 
         return { division, timeMap, measureMap, tracksCount, trackNames, trackHasNotes, channelsUsed: Array.from(channelsUsed).sort((a, b) => a - b), maxTick, totalSeconds,
-            programMap, volumeMap, panMap, expressionMap, reverbMap, chorusMap, brightnessMap, bassMap, resonanceMap, bankMsbMap, bankLsbMap
+            programMap, volumeMap, panMap, expressionMap, reverbMap, chorusMap, brightnessMap, bassMap, resonanceMap, stereoDelayMap, bankMsbMap, bankLsbMap
         };
     }
 
@@ -2098,7 +2108,8 @@ class TimidityPlayer {
             chorus: nextChorus,
             brightness: this.channelEffects[channel].brightness ?? 0,
             bass: this.channelEffects[channel].bass ?? 0,
-            resonance: this.channelEffects[channel].resonance ?? 0
+            resonance: this.channelEffects[channel].resonance ?? 0,
+            stereoDelay: this.channelEffects[channel].stereoDelay ?? 0
         };
         return { ...this.channelEffects[channel] };
     }
@@ -2254,10 +2265,42 @@ class TimidityPlayer {
     }
 
     /**
+     * Sets the one-way right-channel micro-delay for one MIDI channel.
+     * @param {number} channel - MIDI channel from 0 to 15.
+     * @param {number} delay - CC102 value from 0 to 127; mapped linearly to 0-20 ms.
+     * @returns {number} The normalized CC102 value.
+     */
+    setChannelStereoDelay(channel, delay) {
+        if (!Number.isInteger(channel) || channel < 0 || channel > 15) {
+            throw new RangeError('MIDI channel must be an integer from 0 to 15.');
+        }
+        if (!Number.isFinite(delay)) {
+            throw new TypeError('Stereo delay must be a finite number.');
+        }
+        const normalizedDelay = Math.max(0, Math.min(127, Math.round(delay)));
+        const songPointers = [this.songPtr, this.realtimeSongPtr].filter(Boolean);
+        if (this.c && !this.c.setChannelStereoDelay) {
+            throw new Error('The loaded libTiMidity WASM build does not support per-channel stereo delay. Rebuild it with mid_song_set_channel_stereo_delay.');
+        }
+        if (this.c && this.c.setChannelStereoDelay) {
+            for (const songPtr of songPointers) {
+                if (!this.c.setChannelStereoDelay(songPtr, channel, normalizedDelay)) {
+                    throw new Error(`Unable to configure stereo delay for MIDI channel ${channel + 1}.`);
+                }
+            }
+        }
+        this.channelEffects[channel] = {
+            ...this.channelEffects[channel],
+            stereoDelay: normalizedDelay
+        };
+        return normalizedDelay;
+    }
+
+    /**
      * Gets the last explicitly configured channel effects and tone controls.
      * MIDI-file automation is processed natively and does not change this saved configuration.
      * @param {number} channel - MIDI channel from 0 to 15.
-     * @returns {{reverb: number, chorus: number, brightness: number, bass: number, resonance: number}}
+     * @returns {{reverb: number, chorus: number, brightness: number, bass: number, resonance: number, stereoDelay: number}}
      */
     getChannelEffects(channel) {
         if (!Number.isInteger(channel) || channel < 0 || channel > 15) {
@@ -2351,6 +2394,14 @@ class TimidityPlayer {
             if (this.c && this.c.setChannelResonance &&
                 !this.c.setChannelResonance(songPtr, channel, effects.resonance)) {
                 throw new Error(`Unable to configure resonance for MIDI channel ${channel + 1}.`);
+            }
+            if (effects.stereoDelay > 0) {
+                if (!this.c || !this.c.setChannelStereoDelay) {
+                    throw new Error('The loaded libTiMidity WASM build does not support per-channel stereo delay. Rebuild it with mid_song_set_channel_stereo_delay.');
+                }
+                if (!this.c.setChannelStereoDelay(songPtr, channel, effects.stereoDelay)) {
+                    throw new Error(`Unable to configure stereo delay for MIDI channel ${channel + 1}.`);
+                }
             }
         }
         return true;
@@ -2946,7 +2997,8 @@ class TimidityPlayer {
             this.emit('onSeek', this.c.getCurrentTick(this.songPtr), timeInSeconds);
             this.c.seekSong(this.songPtr, timeInSeconds * 1000);
             if (this.channelEffects.some(effects =>
-                effects.reverb || effects.chorus || effects.brightness || effects.bass || effects.resonance)) {
+                effects.reverb || effects.chorus || effects.brightness || effects.bass ||
+                effects.resonance || effects.stereoDelay)) {
                 const targetTick = this.timeToTick(timeInSeconds);
                 for (let channel = 0; channel < 16; channel++) {
                     const configured = this.channelEffects[channel];
@@ -2959,6 +3011,8 @@ class TimidityPlayer {
                     const bassAutomated = this.tempoMap?.bassMap?.[channel]
                         ?.some(event => event.tick < targetTick);
                     const resonanceAutomated = this.tempoMap?.resonanceMap?.[channel]
+                        ?.some(event => event.tick < targetTick);
+                    const stereoDelayAutomated = this.tempoMap?.stereoDelayMap?.[channel]
                         ?.some(event => event.tick < targetTick);
                     if (configured.reverb && !reverbAutomated) {
                         this.setChannelReverbLevel(channel, configured.reverb);
@@ -2974,6 +3028,9 @@ class TimidityPlayer {
                     }
                     if (configured.resonance && !resonanceAutomated) {
                         this.setChannelResonance(channel, configured.resonance);
+                    }
+                    if (configured.stereoDelay && !stereoDelayAutomated) {
+                        this.setChannelStereoDelay(channel, configured.stereoDelay);
                     }
                 }
             }
@@ -3208,6 +3265,9 @@ class TimidityPlayer {
         if (eventType === this.ME_RESONANCE) {
             return this.setChannelResonance(channel, a);
         }
+        if (eventType === this.ME_STEREO_DELAY) {
+            return this.setChannelStereoDelay(channel, a);
+        }
 
         if (eventType === this.ME_TONE_BANK && channel === 9) {
             const previousLoad = this.pendingDrumKitLoad || Promise.resolve();
@@ -3298,6 +3358,8 @@ class TimidityPlayer {
                     this.sendEvent(this.ME_BASS, channel, val);
                 } else if (cc === 71) { // Resonance
                     this.sendEvent(this.ME_RESONANCE, channel, val);
+                } else if (cc === 102) { // Stereo delay
+                    this.setChannelStereoDelay(channel, val);
                 } else if (cc === 101 || cc === 100 || cc === 6 || cc === 38 || cc === 121) {
                     // RPN selection, Data Entry, and Reset All Controllers.
                     this.sendEvent(this.ME_CONTROL_CHANGE, channel, cc, val);

@@ -56,6 +56,7 @@
 #define ME_BRIGHTNESS	20
 #define ME_BASS	21
 #define ME_RESONANCE	22
+#define ME_STEREO_DELAY 23
 
 #define ME_EOT		99
 

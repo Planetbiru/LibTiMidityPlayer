@@ -280,6 +280,10 @@ extern "C" {
   TIMI_EXPORT extern int mid_song_set_channel_resonance (MidSong *song,
                                                           int channel,
                                                           int resonance);
+/* Set per-channel CC102 stereo micro-delay (0-127; maps to 0-20 ms). */
+  TIMI_EXPORT extern int mid_song_set_channel_stereo_delay (MidSong *song,
+                                                             int channel,
+                                                             int delay);
 
 /* Get a channel's pitch bend range in cents (200 means +/- 2 semitones).
  * Returns -1 for an invalid song or channel.
