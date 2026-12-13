@@ -2194,7 +2194,6 @@
             { name: 'Rim Shot', pitch: 37, icon: DRUM_ICON_SET.snare },
             { name: 'Snare 1', pitch: 38, icon: DRUM_ICON_SET.snare },
             { name: 'Snare 2', pitch: 40, icon: DRUM_ICON_SET.snare },
-            { name: 'Rim Shot', pitch: 37, icon: DRUM_ICON_SET.snare },
             { name: 'Clap', pitch: 39, icon: DRUM_ICON_SET.hand },
             { name: 'HH Closed', pitch: 42, icon: DRUM_ICON_SET.hihat },
             { name: 'HH Pedal', pitch: 44, icon: DRUM_ICON_SET.hihat },
@@ -2510,7 +2509,8 @@
             const midiInDevicesSelect = document.getElementById('midiInDevices');
             const midiStatusEl = document.getElementById('midiStatus');
             const drumPadGrid = document.getElementById('drumPadGrid');
-            drumPads.forEach(({ name, pitch, icon }) => {
+            const uniqueDrumPads = new Map(drumPads.map((pad) => [pad.pitch, pad]));
+            uniqueDrumPads.forEach(({ name, pitch, icon }) => {
                 const button = document.createElement('button');
                 button.className = 'drum-pad';
                 button.type = 'button';
