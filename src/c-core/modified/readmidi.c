@@ -460,6 +460,7 @@ static MidEvent *groom_list(MidSong *song, sint32 divisions,sint32 *eventsp,
   uint64 sample_cum, samples_to_do, at, st, dt, counting_time;
 
   int current_bank[16], current_set[16], current_program[16];
+  MidToneBank *instrument_bank;
   /* Or should each bank have its own current program? */
 
   for (i=0; i<16; i++)
@@ -524,24 +525,31 @@ static MidEvent *groom_list(MidSong *song, sint32 divisions,sint32 *eventsp,
 	case ME_NOTEON:
 	  if (counting_time)
 	    counting_time=1;
+	  /* Resolve bank fallback before marking, matching the playback path. */
 	  if (ISDRUMCHANNEL(song, meep->event.channel))
 	    {
-	      /* Mark this instrument to be loaded */
-	      if (!(song->drumset[current_set[meep->event.channel]]
-		    ->instrument[meep->event.a]))
-		song->drumset[current_set[meep->event.channel]]
-		  ->instrument[meep->event.a] = MAGIC_LOAD_INSTRUMENT;
+	      instrument_bank = song->drumset[current_set[meep->event.channel]];
+	      if ((!instrument_bank || !instrument_bank->tone[meep->event.a].name) &&
+		  current_set[meep->event.channel] != 0)
+		instrument_bank = song->drumset[0];
+	      if (instrument_bank && instrument_bank->tone[meep->event.a].name &&
+		  !instrument_bank->instrument[meep->event.a])
+		instrument_bank->instrument[meep->event.a] = MAGIC_LOAD_INSTRUMENT;
 	    }
 	  else
 	    {
 	      if (current_program[meep->event.channel]==SPECIAL_PROGRAM)
 		break;
-	      /* Mark this instrument to be loaded */
-	      if (!(song->tonebank[current_bank[meep->event.channel]]
-		    ->instrument[current_program[meep->event.channel]]))
-		song->tonebank[current_bank[meep->event.channel]]
-		  ->instrument[current_program[meep->event.channel]] =
-		    MAGIC_LOAD_INSTRUMENT;
+	      instrument_bank = song->tonebank[current_bank[meep->event.channel]];
+	      if ((!instrument_bank ||
+		   !instrument_bank->tone[current_program[meep->event.channel]].name) &&
+		  current_bank[meep->event.channel] != 0)
+		instrument_bank = song->tonebank[0];
+	      if (instrument_bank &&
+		  instrument_bank->tone[current_program[meep->event.channel]].name &&
+		  !instrument_bank->instrument[current_program[meep->event.channel]])
+		instrument_bank->instrument[current_program[meep->event.channel]] =
+		  MAGIC_LOAD_INSTRUMENT;
 	    }
 	  break;
 

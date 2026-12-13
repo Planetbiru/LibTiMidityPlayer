@@ -110,6 +110,9 @@ The changes in this release were specifically made to meet the requirements for 
 
 ### Fixed
 
+**Instrument Loading**
+- Fixed a pre-existing core bug inherited from the unmodified libTiMidity code: preload analysis could miss instruments when a selected bank or drumset did not define the requested program/note and playback fell back to bank 0. Preloading now follows the same fallback and collects required patches across bank and program changes before playback.
+
 **Callbacks & VU Meters**
 - Fixed MIDI event callbacks reporting audio sample positions as MIDI ticks. Callbacks now use the event's actual MIDI tick, and the JavaScript player reads the active song tick for compatibility with the existing compiled library. This keeps controller lookups such as volume, pan, and expression aligned with the event timeline, preventing channel VU meters from incorrectly dropping to zero.
 - Fixed active-note resend callbacks to report the current MIDI tick instead of the audio sample position.
