@@ -1554,12 +1554,540 @@
     "filePath": "1/tone/030_Blues_Grit.pat"
   },
   {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 35,
+    "name": "Acoustic Bass Drum",
+    "filePath": "1/drum/035_Acoustic_Bass_Drum.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 36,
+    "name": "Bass Drum 1",
+    "filePath": "1/drum/036_Bass_Drum_1.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 37,
+    "name": "Side Stick",
+    "filePath": "1/drum/037_Side_Stick.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 38,
+    "name": "Acoustic Snare",
+    "filePath": "1/drum/038_Acoustic_Snare.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 39,
+    "name": "Hand Clap",
+    "filePath": "1/drum/039_Hand_Clap.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 40,
+    "name": "Electric Snare",
+    "filePath": "1/drum/040_Electric_Snare.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 41,
+    "name": "Low Floor Tom",
+    "filePath": "1/drum/041_Low_Floor_Tom.pat",
+    "pan": 84
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 42,
+    "name": "Closed Hi-Hat",
+    "filePath": "1/drum/042_Closed_Hi_Hat.pat",
+    "pan": 88
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 43,
+    "name": "High Floor Tom",
+    "filePath": "1/drum/043_High_Floor_Tom.pat",
+    "pan": 76
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 44,
+    "name": "Pedal Hi-Hat",
+    "filePath": "1/drum/044_Pedal_Hi_Hat.pat",
+    "pan": 88
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 45,
+    "name": "Low Tom",
+    "filePath": "1/drum/045_Low_Tom.pat",
+    "pan": 68
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 46,
+    "name": "Open Hi-Hat",
+    "filePath": "1/drum/046_Open_Hi_Hat.pat",
+    "pan": 88
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 47,
+    "name": "Low-Mid Tom",
+    "filePath": "1/drum/047_Low_Mid_Tom.pat",
+    "pan": 56
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 48,
+    "name": "Hi-Mid Tom",
+    "filePath": "1/drum/048_Hi_Mid_Tom.pat",
+    "pan": 48
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 49,
+    "name": "Crash Cymbal 1",
+    "filePath": "1/drum/049_Crash_Cymbal_1.pat",
+    "pan": 40
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 50,
+    "name": "High Tom",
+    "filePath": "1/drum/050_High_Tom.pat",
+    "pan": 40
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 51,
+    "name": "Ride Cymbal 1",
+    "filePath": "1/drum/051_Ride_Cymbal_1.pat",
+    "pan": 92
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 52,
+    "name": "Chinese Cymbal",
+    "filePath": "1/drum/052_Chinese_Cymbal.pat",
+    "pan": 76
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 53,
+    "name": "Ride Bell",
+    "filePath": "1/drum/053_Ride_Bell.pat",
+    "pan": 100
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 54,
+    "name": "Tambourine",
+    "filePath": "1/drum/054_Tambourine.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 55,
+    "name": "Splash Cymbal",
+    "filePath": "1/drum/055_Splash_Cymbal.pat",
+    "pan": 48
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 56,
+    "name": "Cowbell",
+    "filePath": "1/drum/056_Cowbell.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 57,
+    "name": "Crash Cymbal 2",
+    "filePath": "1/drum/057_Crash_Cymbal_2.pat",
+    "pan": 88
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 58,
+    "name": "Vibraslap",
+    "filePath": "1/drum/058_Vibraslap.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 59,
+    "name": "Ride Cymbal 2",
+    "filePath": "1/drum/059_Ride_Cymbal_2.pat",
+    "pan": 104
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 60,
+    "name": "Hi Bongo",
+    "filePath": "1/drum/060_Hi_Bongo.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 61,
+    "name": "Low Bongo",
+    "filePath": "1/drum/061_Low_Bongo.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 62,
+    "name": "Mute Hi Conga",
+    "filePath": "1/drum/062_Mute_Hi_Conga.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 63,
+    "name": "Open Hi Conga",
+    "filePath": "1/drum/063_Open_Hi_Conga.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 64,
+    "name": "Low Conga",
+    "filePath": "1/drum/064_Low_Conga.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 65,
+    "name": "High Timbale",
+    "filePath": "1/drum/065_High_Timbale.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 66,
+    "name": "Low Timbale",
+    "filePath": "1/drum/066_Low_Timbale.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 67,
+    "name": "High Agogo",
+    "filePath": "1/drum/067_High_Agogo.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 68,
+    "name": "Low Agogo",
+    "filePath": "1/drum/068_Low_Agogo.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 69,
+    "name": "Cabasa",
+    "filePath": "1/drum/069_Cabasa.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 70,
+    "name": "Maracas",
+    "filePath": "1/drum/070_Maracas.pat",
+    "pan": 72
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 71,
+    "name": "Short Whistle",
+    "filePath": "1/drum/071_Short_Whistle.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 72,
+    "name": "Long Whistle",
+    "filePath": "1/drum/072_Long_Whistle.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 73,
+    "name": "Short Guiro",
+    "filePath": "1/drum/073_Short_Guiro.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 74,
+    "name": "Long Guiro",
+    "filePath": "1/drum/074_Long_Guiro.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 75,
+    "name": "Claves",
+    "filePath": "1/drum/075_Claves.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 76,
+    "name": "Hi Wood Block",
+    "filePath": "1/drum/076_Hi_Wood_Block.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 77,
+    "name": "Low Wood Block",
+    "filePath": "1/drum/077_Low_Wood_Block.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 78,
+    "name": "Mute Cuica",
+    "filePath": "1/drum/078_Mute_Cuica.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 79,
+    "name": "Open Cuica",
+    "filePath": "1/drum/079_Open_Cuica.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 80,
+    "name": "Mute Triangle",
+    "filePath": "1/drum/080_Mute_Triangle.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 81,
+    "name": "Open Triangle",
+    "filePath": "1/drum/081_Open_Triangle.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 82,
+    "name": "Shaker",
+    "filePath": "1/drum/082_Shaker.pat",
+    "pan": 84
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 83,
+    "name": "Open Cuica 2",
+    "filePath": "1/drum/083_Open_Cuica_2.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 84,
+    "name": "Bell Tree",
+    "filePath": "1/drum/084_Bell_Tree.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 85,
+    "name": "Castanets",
+    "filePath": "1/drum/085_Castanets.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 86,
+    "name": "Mute Surdo",
+    "filePath": "1/drum/086_Mute_Surdo.pat"
+  },
+  {
+    "bank": 1,
+    "bankName": "Room Kit",
+    "type": "drum",
+    "instrument": 87,
+    "name": "Open Surdo",
+    "filePath": "1/drum/087_Open_Surdo.pat"
+  },
+  {
     "bank": 2,
     "bankName": "Variation 2",
     "type": "tone",
     "instrument": 30,
     "name": "Fuzz Distortion",
     "filePath": "2/tone/030_Fuzz_Distortion.pat"
+  },
+  {
+    "bank": 2,
+    "bankName": "Power Kit",
+    "type": "drum",
+    "instrument": 35,
+    "name": "Acoustic Bass Drum",
+    "filePath": "2/drum/035_Acoustic_Bass_Drum.pat"
+  },
+  {
+    "bank": 2,
+    "bankName": "Power Kit",
+    "type": "drum",
+    "instrument": 36,
+    "name": "Bass Drum 1",
+    "filePath": "2/drum/036_Bass_Drum_1.pat"
+  },
+  {
+    "bank": 2,
+    "bankName": "Power Kit",
+    "type": "drum",
+    "instrument": 38,
+    "name": "Acoustic Snare",
+    "filePath": "2/drum/038_Acoustic_Snare.pat"
+  },
+  {
+    "bank": 2,
+    "bankName": "Power Kit",
+    "type": "drum",
+    "instrument": 40,
+    "name": "Electric Snare",
+    "filePath": "2/drum/040_Electric_Snare.pat"
+  },
+  {
+    "bank": 2,
+    "bankName": "Power Kit",
+    "type": "drum",
+    "instrument": 41,
+    "name": "Low Floor Tom",
+    "filePath": "2/drum/041_Low_Floor_Tom.pat",
+    "pan": 84
+  },
+  {
+    "bank": 2,
+    "bankName": "Power Kit",
+    "type": "drum",
+    "instrument": 43,
+    "name": "High Floor Tom",
+    "filePath": "2/drum/043_High_Floor_Tom.pat",
+    "pan": 76
+  },
+  {
+    "bank": 2,
+    "bankName": "Power Kit",
+    "type": "drum",
+    "instrument": 45,
+    "name": "Low Tom",
+    "filePath": "2/drum/045_Low_Tom.pat",
+    "pan": 68
+  },
+  {
+    "bank": 2,
+    "bankName": "Power Kit",
+    "type": "drum",
+    "instrument": 47,
+    "name": "Low-Mid Tom",
+    "filePath": "2/drum/047_Low_Mid_Tom.pat",
+    "pan": 56
+  },
+  {
+    "bank": 2,
+    "bankName": "Power Kit",
+    "type": "drum",
+    "instrument": 48,
+    "name": "Hi-Mid Tom",
+    "filePath": "2/drum/048_Hi_Mid_Tom.pat",
+    "pan": 48
+  },
+  {
+    "bank": 2,
+    "bankName": "Power Kit",
+    "type": "drum",
+    "instrument": 50,
+    "name": "High Tom",
+    "filePath": "2/drum/050_High_Tom.pat",
+    "pan": 40
   },
   {
     "bank": 3,
