@@ -516,8 +516,8 @@ class TimidityPlayer {
                 throw new Error(`Cannot resolve bank, drum status, and program for patch: ${file}`);
             }
 
+            let promise = this.loadedPatches.get(file);
             try {
-                let promise = this.loadedPatches.get(file);
                 if (promise) {
                     if (!this.loadedPatchFiles.has(file)) {
                         this.emit('onInstrumentStatus', file, 'loading');
@@ -588,17 +588,33 @@ class TimidityPlayer {
             return bytes.byteLength;
         }
 
+        if (this.Module.FS.analyzePath(fullVirtualPath).exists) {
+            return 0;
+        }
+
         return new Promise((resolve, reject) => {
+            const rejectUnlessPatchExists = error => {
+                if (this.Module.FS.analyzePath(fullVirtualPath).exists) {
+                    resolve(0);
+                    return;
+                }
+                console.warn("Patch loading error:", file, error);
+                reject(error);
+            };
+
             try {
                 const url = `${this.patchUrlBase}/${file}`;
-                this.Module.FS.createPreloadedFile(directory, filename, url, true, true, resolve, reject);
+                this.Module.FS.createPreloadedFile(
+                    directory,
+                    filename,
+                    url,
+                    true,
+                    true,
+                    resolve,
+                    rejectUnlessPatchExists
+                );
             } catch (e) {
-                if (e.name === 'ErrnoError' || (e.message && e.message.includes('File exists'))) {
-                    resolve();
-                } else {
-                    console.warn("Patch loading error:", file, e);
-                    reject(e);
-                }
+                rejectUnlessPatchExists(e);
             }
         });
     }
