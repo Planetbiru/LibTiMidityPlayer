@@ -1923,12 +1923,20 @@ uint32 mid_song_get_total_time(MidSong *song)
 
 void mid_song_force_mono_pan(MidSong *song)
 {
-  int i;
+  int i, bank, instrument;
+  if (!song)
+    return;
   for (i = 0; i < song->groomed_event_count; i++) {
     if (song->events[i].type == ME_PAN) {
       song->events[i].a = 64;
     }
   }
+  for (bank = 0; bank < 128; bank++)
+    for (instrument = 0; instrument < 128; instrument++)
+    {
+      song->melody_pan_override[bank][instrument] = 64;
+      song->drum_pan_override[bank][instrument] = 64;
+    }
 }
 
 void mid_song_set_instrument_panning(MidSong *song, int enabled)

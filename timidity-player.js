@@ -2540,7 +2540,7 @@ class TimidityPlayer {
      * Yields to the main thread periodically and emits 'onRenderProgress'.
      * @param {Object} [options={}] - Options for rendering.
      * @param {number} [options.sampleRate=44100] - The target sample rate.
-     * @param {boolean} [options.isMono=false] - If true, outputs 1 channel and centers pan.
+     * @param {boolean} [options.isMono=false] - If true, outputs 1 channel and centers channel and instrument pan.
      * @param {boolean} [options.isSpatial=false] - If true, applies 3D spatial audio (overrides isMono to false).
      * @param {boolean} [options.isSpatialInterpolation=false] - If true, interpolates spatial coordinates smoothly.
      * @param {boolean} [options.monoToStereo=false] - If true, applies stereo widening (Spectral Panning / EQ) to the final output.
@@ -2634,7 +2634,7 @@ class TimidityPlayer {
             }
         }
 
-        if (isMono && this.c.forceMonoPan) { // Optional C function we added
+        if (isMono && this.c.forceMonoPan) { // Center both channel and instrument panning.
             this.c.forceMonoPan(renderSongPtr);
         }
 

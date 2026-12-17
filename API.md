@@ -924,7 +924,7 @@ Renders the currently loaded MIDI song to a WAV file offline (without playing it
 - **Parameters:**
   - `options` *(Object)*: Configuration options for rendering.
     - `options.sampleRate` *(number)*: The target sample rate (default `44100`).
-    - `options.isMono` *(boolean)*: If true, forces audio to 1 channel and sets all CC pan events to center (default `false`).
+    - `options.isMono` *(boolean)*: If true, forces audio to 1 channel and centers channel and instrument panning for melody and drums (default `false`).
     - `options.isSpatial` *(boolean)*: If true, applies 3D spatial audio processing using Web Audio `PannerNode` based on CC 20 (Y/Height) and CC 21 (Z/Depth) events. Forces `isMono` to false (default `false`).
     - `options.isSpatialInterpolation` *(boolean)*: If true, smoothly interpolates the spatial coordinates between CC events (default `false`).
     - `options.monoToStereo` *(boolean)*: If true, applies stereo widening (Spectral Panning / EQ) to the final output.
