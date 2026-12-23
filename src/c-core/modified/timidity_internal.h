@@ -319,7 +319,6 @@ struct _MidSong
   float bass_lowpass[16][2];
   MidBiquadState resonance_filter[16][2];
   int prevent_clipping;
-  float clipping_gain;
 };
 
 /* The global callback, shared between modules */

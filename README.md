@@ -159,9 +159,12 @@ Enable the output peak limiter when constructing the player:
 const player = new TimidityPlayer({ preventClipping: true });
 ```
 
-It uses a short look-ahead with gradual gain changes, leaving audio below the
-clipping threshold untouched. It applies to MIDI playback, real-time MIDI input,
-and offline renders. The default is `false`, preserving the existing output.
+It uses a soft-knee peak limiter: audio below the knee is unchanged, and louder
+peaks are smoothly compressed without abruptly reducing the entire mix. It
+applies to MIDI playback, real-time MIDI input, and offline renders. The default
+is `false`, preserving the existing output. Setting it to `false` disables the
+limiter; it does not prevent clipping already produced by the combined
+instruments.
 The libTiMidity runtime must be rebuilt with the clipping-prevention C API for
 this option to work.
 

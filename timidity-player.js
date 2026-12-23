@@ -35,7 +35,7 @@ class TimidityPlayer {
      * @param {number} [options.bufferSizeRealtime] - Buffer size for the real-time synthesizer. Default value is 1024.
      * @param {number} [options.sampleRate] - Sample rate to render PCM. Default value is 44100.
      * @param {number} [options.memoryLimitMB] - Maximum memory used by C-core allocations in MiB. Zero means unlimited.
-     * @param {boolean} [options.preventClipping=false] - Apply a short-lookahead limiter with smooth gain changes.
+     * @param {boolean} [options.preventClipping=false] - Apply a soft-knee peak limiter.
      */
     constructor(options = {}) {
         if (options.memoryLimitMB !== undefined &&
@@ -64,7 +64,6 @@ class TimidityPlayer {
         if (typeof this.preventClipping !== 'boolean') {
             throw new TypeError('options.preventClipping must be a boolean.');
         }
-        this.clippingPreventionGain = 1;
         this.melodyPanningOverrides = new Map();
         this.drumPanningOverrides = new Map();
         this.melodyAmplificationOverrides = new Map();
@@ -72,8 +71,6 @@ class TimidityPlayer {
         this.bufferSize = options.bufferSize || 4096;
         this.bufferSizeRealtime = options.bufferSizeRealtime || 1024;
         this.sampleRate = options.sampleRate || 44100;
-        this.clippingPeakQueue = new Int32Array(this.bufferSize);
-        this.clippingPeakValues = new Float32Array(this.bufferSize);
         this.Module = Module;
         this.audioContext = null;
         this.scriptNode = null;
@@ -325,71 +322,17 @@ class TimidityPlayer {
         if (!this.preventClipping) return;
 
         const outputLimit = 32766 / 32768;
-        const frameCount = outL.length;
-        const lookahead = Math.min(
-            frameCount - 1,
-            Math.max(1, Math.floor(this.sampleRate * 0.005))
-        );
-        const attackStep = lookahead > 0 ? 1 / lookahead : 1;
-        const release = 1 - Math.exp(-1 / (this.sampleRate * 0.08));
-        if (this.clippingPeakQueue.length < frameCount) {
-            this.clippingPeakQueue = new Int32Array(frameCount);
-            this.clippingPeakValues = new Float32Array(frameCount);
-        }
-        const queue = this.clippingPeakQueue;
-        const peaks = this.clippingPeakValues;
-        let queueHead = 0;
-        let queueTail = 0;
-        const readFramePeak = (frame) =>
-            Math.max(Math.abs(outL[frame]), Math.abs(outR[frame]));
+        const knee = outputLimit * 0.85;
+        const kneeWidth = outputLimit - knee;
 
-        for (let frame = 0; frame < frameCount; frame++) {
-            peaks[frame] = readFramePeak(frame);
-        }
-        const framePeak = (frame) => peaks[frame];
-
-        for (let frame = 0; frame <= lookahead; frame++) {
-            const peak = framePeak(frame);
-            while (queueTail > queueHead &&
-                   framePeak(queue[queueTail - 1]) <= peak) {
-                queueTail--;
-            }
-            queue[queueTail++] = frame;
-        }
-
-        for (let frame = 0; frame < frameCount; frame++) {
-            const lookaheadPeak = framePeak(queue[queueHead]);
-            const targetGain = lookaheadPeak > outputLimit
-                ? outputLimit / lookaheadPeak
-                : 1;
-            if (targetGain < this.clippingPreventionGain) {
-                this.clippingPreventionGain = Math.max(
-                    targetGain,
-                    this.clippingPreventionGain - attackStep
-                );
-            } else {
-                this.clippingPreventionGain +=
-                    (1 - this.clippingPreventionGain) * release;
-            }
-
-            const peak = framePeak(frame);
-            if (peak * this.clippingPreventionGain > outputLimit) {
-                this.clippingPreventionGain = outputLimit / peak;
-            }
-            outL[frame] *= this.clippingPreventionGain;
-            outR[frame] *= this.clippingPreventionGain;
-
-            while (queueHead < queueTail && queue[queueHead] <= frame) {
-                queueHead++;
-            }
-            const nextFrame = frame + lookahead + 1;
-            if (nextFrame < frameCount) {
-                const nextPeak = framePeak(nextFrame);
-                while (queueTail > queueHead &&
-                       framePeak(queue[queueTail - 1]) <= nextPeak) {
-                    queueTail--;
-                }
-                queue[queueTail++] = nextFrame;
+        for (let frame = 0; frame < outL.length; frame++) {
+            const peak = Math.max(Math.abs(outL[frame]), Math.abs(outR[frame]));
+            if (peak > knee) {
+                const limitedPeak = outputLimit -
+                    kneeWidth * Math.exp(-(peak - knee) / kneeWidth);
+                const gain = limitedPeak / peak;
+                outL[frame] *= gain;
+                outR[frame] *= gain;
             }
         }
     }
@@ -1006,7 +949,6 @@ class TimidityPlayer {
                 this.emit('onError', 'This libTiMidity build does not support preventClipping. Rebuild it with the clipping-prevention C API.');
                 return false;
             }
-
             const config = await this._loadTimidityCfg();
             // Use the virtual path for initialization inside the WASM module.
             const configPath = `${this.virtualPatchDir}/timidity.cfg`;

@@ -134,10 +134,12 @@ Creates a new instance of the TimidityPlayer.
       4095.999 MiB and cannot be lower than memory already allocated by the C core.
       If the loaded libTiMidity build does not provide the memory-limit API, player
       initialization fails with an error.
-    - `options.preventClipping` *(boolean)*: Enable a short-lookahead peak limiter
-      with gradual attack and release for synthesized MIDI audio. It leaves audio
-      below the clipping threshold unchanged. Defaults to `false`; when enabled it
-      applies to regular playback, real-time MIDI input, and offline renders. The
+    - `options.preventClipping` *(boolean)*: Enable a soft-knee peak limiter for
+      synthesized MIDI audio. It leaves audio below the knee unchanged and
+      smoothly compresses louder peaks without abruptly attenuating the entire
+      mix. Defaults to `false`; when enabled it applies to regular playback,
+      real-time MIDI input, and offline renders. Setting it to `false` disables
+      this limiter but does not prevent clipping from the combined instruments. The
       libTiMidity build must include the clipping-prevention C API or initialization
       fails with an error.
     - `options.bufferSize` *(number)*: Web Audio processing buffer size in frames. Default value is `4096`. Smaller values reduce latency but leave less time for each audio callback and may cause dropouts if processing cannot keep up. Supported values are `256`, `512`, `1024`, `2048`, `4096`, `8192`, and `16384`.
