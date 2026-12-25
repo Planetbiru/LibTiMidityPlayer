@@ -169,6 +169,14 @@ const DRUM_ICON_SET = {
     scratchpull: '<svg width="24" height="24" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="29" r="20"/><circle cx="28" cy="29" r="14"/><circle cx="28" cy="29" r="4" fill="currentColor" stroke="none"/><path d="m51 7-7 7-7 12M48 7h3v3"/><path d="M50 57H12m7-7-7 7 7 7"/></svg>',
     cabasa: '<svg width="24" height="24" viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><path d="M245 358v114q0 18 18 18t18-18V358"/><rect x="136" y="46" width="240" height="326" rx="112"/><path d="M157 128q99-70 198 0M145 190q111-74 222 0M143 252q113-72 226 0M154 314q102-69 204 0M181 65q-52 82 0 164t0 124M235 50q-48 92 0 184t0 138M289 50q48 92 0 184t0 138M343 65q52 82 0 164t0 124"/></svg>',
     timbale: '<svg width="24" height="24" viewBox="0 0 512 512" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="145" cy="130" rx="96" ry="38"/><path d="M49 130v132q96 54 192 0V130M66 261l20 36h118l21-36"/><ellipse cx="367" cy="130" rx="96" ry="38"/><path d="M271 130v132q96 54 192 0V130M288 261l20 36h118l21-36M145 298v45m222-45v45M85 343h364M185 343l-40 105m182-105 40 105m-222 0h80m62 0h80"/></svg>',
+    surdo: `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="-48.22 -4 450 450" fill="currentColor">
+  <path fill="currentColor" fill-rule="evenodd" d="M14 139c0-34 72-61 162.78-61S339.56 105 339.56 139v236c0 34-72 67-162.78 67S14 409 14 375z M327.78 139a151 49 0 0 0-302 0 151 49 0 0 0 302 0z M82 180.6011c18.9647 5.2961 41.0175 9.8976 65 13.5213v244.8184c-23.9825-3.1066-46.0353-7.5981-65-13.2351z M232 189.7761c20.6252-3.9559 39.2592-8.6518 55-13.8675v244.7022c-15.7408 5.7689-34.3748 10.6262-55 14.3852z"/>
+  <path fill="currentColor" d="M21 375c0 34 68.78 60 155.78 60s155.78-26 155.78-60h7c0 34-72 67-162.78 67S14 409 14 375h7z"/>
+  <path fill="none" stroke="currentColor" stroke-width="4" d="M332.78 139C332.78 168.823 262.94 193 176.78 193S20.78 168.823 20.78 139C20.78 109.177 90.62 85 176.78 85S332.78 109.177 332.78 139Z"/>
+  <path d="M117.56 92.82a415 415 0 0 1 57.39-3.86c20.82 0 40.89 1.4 59.68 4.14l.9.13 9.53-9.54-3.5-.56a418 418 0 0 0-66.61-5.14c-22.28 0-43.94 1.62-64.33 4.79l-3.55.56 9.6 9.59z"/>
+  <path d="M203.55 120.2c-2.43 2.42-3.76 5.64-3.76 9.05s1.33 6.62 3.76 9.05c2.41 2.41 5.64 3.74 9.05 3.74s6.63-1.33 9.03-3.74c3.5-3.5 4.62-8.7 2.99-13.32L341.83 7.76 334.1 0 216.87 117.23a12.9 12.9 0 0 0-13.32 2.97M131.93 138.76a12.7 12.7 0 0 0 9.05 3.75c3.42 0 6.62-1.33 9.03-3.75a12.7 12.7 0 0 0 3.76-9.05c0-3.42-1.33-6.62-3.76-9.04a12.9 12.9 0 0 0-13.3-2.98L19.46.46 11.72 8.2l117.23 117.23a12.8 12.8 0 0 0 2.98 13.32"/>
+</svg>
+`
 };
 
 const AUTODETECT_INSTRUMENT_MAP = [
