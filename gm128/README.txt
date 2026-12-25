@@ -1,7 +1,6 @@
 GUS Patch Generator - Output Package
 =====================================
 
-Sample rate : Varies by instrument state
 Format      : Gravis Ultrasound Patch (.pat, 16-bit signed PCM, little-endian)
 PAT files   : 258
 

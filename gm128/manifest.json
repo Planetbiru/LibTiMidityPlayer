@@ -1125,7 +1125,8 @@
         "type": "drum",
         "instrument": 37,
         "name": "Side Stick",
-        "filePath": "0/drum/037_Side_Stick.pat"
+        "filePath": "0/drum/037_Side_Stick.pat",
+        "pan": 58
     },
     {
         "bank": 0,
@@ -1133,7 +1134,8 @@
         "type": "drum",
         "instrument": 38,
         "name": "Acoustic Snare",
-        "filePath": "0/drum/038_Acoustic_Snare.pat"
+        "filePath": "0/drum/038_Acoustic_Snare.pat",
+        "pan": 60
     },
     {
         "bank": 0,
@@ -1141,7 +1143,8 @@
         "type": "drum",
         "instrument": 39,
         "name": "Hand Clap",
-        "filePath": "0/drum/039_Hand_Clap.pat"
+        "filePath": "0/drum/039_Hand_Clap.pat",
+        "pan": 70
     },
     {
         "bank": 0,
@@ -1149,7 +1152,8 @@
         "type": "drum",
         "instrument": 40,
         "name": "Electric Snare",
-        "filePath": "0/drum/040_Electric_Snare.pat"
+        "filePath": "0/drum/040_Electric_Snare.pat",
+        "pan": 68
     },
     {
         "bank": 0,
@@ -1158,7 +1162,7 @@
         "instrument": 41,
         "name": "Low Floor Tom",
         "filePath": "0/drum/041_Low_Floor_Tom.pat",
-        "pan": 84
+        "pan": 88
     },
     {
         "bank": 0,
@@ -1167,7 +1171,7 @@
         "instrument": 42,
         "name": "Closed Hi-Hat",
         "filePath": "0/drum/042_Closed_Hi_Hat.pat",
-        "pan": 88
+        "pan": 80
     },
     {
         "bank": 0,
@@ -1176,7 +1180,7 @@
         "instrument": 43,
         "name": "High Floor Tom",
         "filePath": "0/drum/043_High_Floor_Tom.pat",
-        "pan": 76
+        "pan": 80
     },
     {
         "bank": 0,
@@ -1194,7 +1198,7 @@
         "instrument": 45,
         "name": "Low Tom",
         "filePath": "0/drum/045_Low_Tom.pat",
-        "pan": 68
+        "pan": 72
     },
     {
         "bank": 0,
@@ -1203,7 +1207,7 @@
         "instrument": 46,
         "name": "Open Hi-Hat",
         "filePath": "0/drum/046_Open_Hi_Hat.pat",
-        "pan": 88
+        "pan": 96
     },
     {
         "bank": 0,
@@ -1212,7 +1216,7 @@
         "instrument": 47,
         "name": "Low-Mid Tom",
         "filePath": "0/drum/047_Low_Mid_Tom.pat",
-        "pan": 56
+        "pan": 52
     },
     {
         "bank": 0,
@@ -1221,7 +1225,7 @@
         "instrument": 48,
         "name": "Hi-Mid Tom",
         "filePath": "0/drum/048_Hi_Mid_Tom.pat",
-        "pan": 48
+        "pan": 44
     },
     {
         "bank": 0,
@@ -1230,7 +1234,7 @@
         "instrument": 49,
         "name": "Crash Cymbal 1",
         "filePath": "0/drum/049_Crash_Cymbal_1.pat",
-        "pan": 40
+        "pan": 36
     },
     {
         "bank": 0,
@@ -1239,7 +1243,7 @@
         "instrument": 50,
         "name": "High Tom",
         "filePath": "0/drum/050_High_Tom.pat",
-        "pan": 40
+        "pan": 36
     },
     {
         "bank": 0,
@@ -1248,7 +1252,7 @@
         "instrument": 51,
         "name": "Ride Cymbal 1",
         "filePath": "0/drum/051_Ride_Cymbal_1.pat",
-        "pan": 92
+        "pan": 96
     },
     {
         "bank": 0,
@@ -1257,7 +1261,7 @@
         "instrument": 52,
         "name": "Chinese Cymbal",
         "filePath": "0/drum/052_Chinese_Cymbal.pat",
-        "pan": 76
+        "pan": 80
     },
     {
         "bank": 0,
@@ -1266,7 +1270,7 @@
         "instrument": 53,
         "name": "Ride Bell",
         "filePath": "0/drum/053_Ride_Bell.pat",
-        "pan": 100
+        "pan": 104
     },
     {
         "bank": 0,
@@ -1274,7 +1278,8 @@
         "type": "drum",
         "instrument": 54,
         "name": "Tambourine",
-        "filePath": "0/drum/054_Tambourine.pat"
+        "filePath": "0/drum/054_Tambourine.pat",
+        "pan": 72
     },
     {
         "bank": 0,
@@ -1283,7 +1288,7 @@
         "instrument": 55,
         "name": "Splash Cymbal",
         "filePath": "0/drum/055_Splash_Cymbal.pat",
-        "pan": 48
+        "pan": 44
     },
     {
         "bank": 0,
@@ -1291,7 +1296,8 @@
         "type": "drum",
         "instrument": 56,
         "name": "Cowbell",
-        "filePath": "0/drum/056_Cowbell.pat"
+        "filePath": "0/drum/056_Cowbell.pat",
+        "pan": 56
     },
     {
         "bank": 0,
@@ -1300,7 +1306,7 @@
         "instrument": 57,
         "name": "Crash Cymbal 2",
         "filePath": "0/drum/057_Crash_Cymbal_2.pat",
-        "pan": 88
+        "pan": 92
     },
     {
         "bank": 0,
@@ -1317,7 +1323,7 @@
         "instrument": 59,
         "name": "Ride Cymbal 2",
         "filePath": "0/drum/059_Ride_Cymbal_2.pat",
-        "pan": 104
+        "pan": 108
     },
     {
         "bank": 0,
@@ -1406,7 +1412,7 @@
         "instrument": 70,
         "name": "Maracas",
         "filePath": "0/drum/070_Maracas.pat",
-        "pan": 72
+        "pan": 76
     },
     {
         "bank": 0,
@@ -1503,7 +1509,7 @@
         "instrument": 82,
         "name": "Shaker",
         "filePath": "0/drum/082_Shaker.pat",
-        "pan": 84
+        "pan": 88
     },
     {
         "bank": 0,
@@ -1575,7 +1581,8 @@
         "type": "drum",
         "instrument": 37,
         "name": "Side Stick",
-        "filePath": "1/drum/037_Side_Stick.pat"
+        "filePath": "1/drum/037_Side_Stick.pat",
+        "pan": 58
     },
     {
         "bank": 1,
@@ -1583,7 +1590,8 @@
         "type": "drum",
         "instrument": 38,
         "name": "Acoustic Snare",
-        "filePath": "1/drum/038_Acoustic_Snare.pat"
+        "filePath": "1/drum/038_Acoustic_Snare.pat",
+        "pan": 60
     },
     {
         "bank": 1,
@@ -1591,7 +1599,8 @@
         "type": "drum",
         "instrument": 39,
         "name": "Hand Clap",
-        "filePath": "1/drum/039_Hand_Clap.pat"
+        "filePath": "1/drum/039_Hand_Clap.pat",
+        "pan": 70
     },
     {
         "bank": 1,
@@ -1599,7 +1608,8 @@
         "type": "drum",
         "instrument": 40,
         "name": "Electric Snare",
-        "filePath": "1/drum/040_Electric_Snare.pat"
+        "filePath": "1/drum/040_Electric_Snare.pat",
+        "pan": 68
     },
     {
         "bank": 1,
@@ -1608,7 +1618,7 @@
         "instrument": 41,
         "name": "Low Floor Tom",
         "filePath": "1/drum/041_Low_Floor_Tom.pat",
-        "pan": 84
+        "pan": 88
     },
     {
         "bank": 1,
@@ -1617,7 +1627,7 @@
         "instrument": 42,
         "name": "Closed Hi-Hat",
         "filePath": "1/drum/042_Closed_Hi_Hat.pat",
-        "pan": 88
+        "pan": 80
     },
     {
         "bank": 1,
@@ -1626,7 +1636,7 @@
         "instrument": 43,
         "name": "High Floor Tom",
         "filePath": "1/drum/043_High_Floor_Tom.pat",
-        "pan": 76
+        "pan": 80
     },
     {
         "bank": 1,
@@ -1644,7 +1654,7 @@
         "instrument": 45,
         "name": "Low Tom",
         "filePath": "1/drum/045_Low_Tom.pat",
-        "pan": 68
+        "pan": 72
     },
     {
         "bank": 1,
@@ -1653,7 +1663,7 @@
         "instrument": 46,
         "name": "Open Hi-Hat",
         "filePath": "1/drum/046_Open_Hi_Hat.pat",
-        "pan": 88
+        "pan": 96
     },
     {
         "bank": 1,
@@ -1662,7 +1672,7 @@
         "instrument": 47,
         "name": "Low-Mid Tom",
         "filePath": "1/drum/047_Low_Mid_Tom.pat",
-        "pan": 56
+        "pan": 52
     },
     {
         "bank": 1,
@@ -1671,7 +1681,7 @@
         "instrument": 48,
         "name": "Hi-Mid Tom",
         "filePath": "1/drum/048_Hi_Mid_Tom.pat",
-        "pan": 48
+        "pan": 44
     },
     {
         "bank": 1,
@@ -1680,7 +1690,7 @@
         "instrument": 49,
         "name": "Crash Cymbal 1",
         "filePath": "1/drum/049_Crash_Cymbal_1.pat",
-        "pan": 40
+        "pan": 36
     },
     {
         "bank": 1,
@@ -1689,7 +1699,7 @@
         "instrument": 50,
         "name": "High Tom",
         "filePath": "1/drum/050_High_Tom.pat",
-        "pan": 40
+        "pan": 36
     },
     {
         "bank": 1,
@@ -1698,7 +1708,7 @@
         "instrument": 51,
         "name": "Ride Cymbal 1",
         "filePath": "1/drum/051_Ride_Cymbal_1.pat",
-        "pan": 92
+        "pan": 96
     },
     {
         "bank": 1,
@@ -1707,7 +1717,7 @@
         "instrument": 52,
         "name": "Chinese Cymbal",
         "filePath": "1/drum/052_Chinese_Cymbal.pat",
-        "pan": 76
+        "pan": 80
     },
     {
         "bank": 1,
@@ -1716,7 +1726,7 @@
         "instrument": 53,
         "name": "Ride Bell",
         "filePath": "1/drum/053_Ride_Bell.pat",
-        "pan": 100
+        "pan": 104
     },
     {
         "bank": 1,
@@ -1724,7 +1734,8 @@
         "type": "drum",
         "instrument": 54,
         "name": "Tambourine",
-        "filePath": "1/drum/054_Tambourine.pat"
+        "filePath": "1/drum/054_Tambourine.pat",
+        "pan": 72
     },
     {
         "bank": 1,
@@ -1733,7 +1744,7 @@
         "instrument": 55,
         "name": "Splash Cymbal",
         "filePath": "1/drum/055_Splash_Cymbal.pat",
-        "pan": 48
+        "pan": 44
     },
     {
         "bank": 1,
@@ -1741,7 +1752,8 @@
         "type": "drum",
         "instrument": 56,
         "name": "Cowbell",
-        "filePath": "1/drum/056_Cowbell.pat"
+        "filePath": "1/drum/056_Cowbell.pat",
+        "pan": 56
     },
     {
         "bank": 1,
@@ -1750,7 +1762,7 @@
         "instrument": 57,
         "name": "Crash Cymbal 2",
         "filePath": "1/drum/057_Crash_Cymbal_2.pat",
-        "pan": 88
+        "pan": 92
     },
     {
         "bank": 1,
@@ -1767,7 +1779,7 @@
         "instrument": 59,
         "name": "Ride Cymbal 2",
         "filePath": "1/drum/059_Ride_Cymbal_2.pat",
-        "pan": 104
+        "pan": 108
     },
     {
         "bank": 1,
@@ -1856,7 +1868,7 @@
         "instrument": 70,
         "name": "Maracas",
         "filePath": "1/drum/070_Maracas.pat",
-        "pan": 72
+        "pan": 76
     },
     {
         "bank": 1,
@@ -1953,7 +1965,7 @@
         "instrument": 82,
         "name": "Shaker",
         "filePath": "1/drum/082_Shaker.pat",
-        "pan": 84
+        "pan": 88
     },
     {
         "bank": 1,
@@ -2025,7 +2037,8 @@
         "type": "drum",
         "instrument": 38,
         "name": "Acoustic Snare",
-        "filePath": "2/drum/038_Acoustic_Snare.pat"
+        "filePath": "2/drum/038_Acoustic_Snare.pat",
+        "pan": 60
     },
     {
         "bank": 2,
@@ -2033,7 +2046,8 @@
         "type": "drum",
         "instrument": 40,
         "name": "Electric Snare",
-        "filePath": "2/drum/040_Electric_Snare.pat"
+        "filePath": "2/drum/040_Electric_Snare.pat",
+        "pan": 68
     },
     {
         "bank": 2,
@@ -2042,7 +2056,7 @@
         "instrument": 41,
         "name": "Low Floor Tom",
         "filePath": "2/drum/041_Low_Floor_Tom.pat",
-        "pan": 84
+        "pan": 88
     },
     {
         "bank": 2,
@@ -2051,7 +2065,7 @@
         "instrument": 43,
         "name": "High Floor Tom",
         "filePath": "2/drum/043_High_Floor_Tom.pat",
-        "pan": 76
+        "pan": 80
     },
     {
         "bank": 2,
@@ -2060,7 +2074,7 @@
         "instrument": 45,
         "name": "Low Tom",
         "filePath": "2/drum/045_Low_Tom.pat",
-        "pan": 68
+        "pan": 72
     },
     {
         "bank": 2,
@@ -2069,7 +2083,7 @@
         "instrument": 47,
         "name": "Low-Mid Tom",
         "filePath": "2/drum/047_Low_Mid_Tom.pat",
-        "pan": 56
+        "pan": 52
     },
     {
         "bank": 2,
@@ -2078,7 +2092,7 @@
         "instrument": 48,
         "name": "Hi-Mid Tom",
         "filePath": "2/drum/048_Hi_Mid_Tom.pat",
-        "pan": 48
+        "pan": 44
     },
     {
         "bank": 2,
@@ -2087,7 +2101,7 @@
         "instrument": 50,
         "name": "High Tom",
         "filePath": "2/drum/050_High_Tom.pat",
-        "pan": 40
+        "pan": 36
     },
     {
         "bank": 3,
