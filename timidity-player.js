@@ -1597,9 +1597,9 @@ class TimidityPlayer {
     }
 
     _validateInstrumentTarget(bank, instrument) {
-        if (!Number.isInteger(bank) || bank < 0 || bank > 127 ||
+        if (!Number.isInteger(bank) || bank < 0 || bank > 16383 ||
             !Number.isInteger(instrument) || instrument < 0 || instrument > 127) {
-            throw new RangeError('bank and instrument must be integers from 0 to 127.');
+            throw new RangeError('bank must be an integer from 0 to 16383 and instrument from 0 to 127.');
         }
     }
 
@@ -1682,7 +1682,7 @@ class TimidityPlayer {
 
     /**
      * Set the real-time pan for one melodic instrument in a tone bank.
-     * @param {number} bank - Tone bank number (0-127).
+     * @param {number} bank - Tone bank number (0-16383).
      * @param {number} program - MIDI program number (0-127).
      * @param {number} pan - Pan value (0-127, center is 64).
      */
@@ -1692,7 +1692,7 @@ class TimidityPlayer {
 
     /**
      * Set the real-time pan for one note in a drum kit.
-     * @param {number} bank - Drum kit number (0-127).
+     * @param {number} bank - Drum kit number (0-16383).
      * @param {number} note - MIDI drum note number (0-127).
      * @param {number} pan - Pan value (0-127, center is 64).
      */
@@ -1702,7 +1702,7 @@ class TimidityPlayer {
 
     /**
      * Restore a melodic instrument's pan to its timidity.cfg value.
-     * @param {number} bank - Tone bank number (0-127).
+     * @param {number} bank - Tone bank number (0-16383).
      * @param {number} program - MIDI program number (0-127).
      */
     resetMelodyPanning(bank, program) {
@@ -1711,7 +1711,7 @@ class TimidityPlayer {
 
     /**
      * Restore a drum note's pan to its timidity.cfg value.
-     * @param {number} bank - Drum kit number (0-127).
+     * @param {number} bank - Drum kit number (0-16383).
      * @param {number} note - MIDI drum note number (0-127).
      */
     resetDrumPanning(bank, note) {
@@ -1797,7 +1797,7 @@ class TimidityPlayer {
 
     /**
      * Set real-time amplification for a melodic instrument.
-     * @param {number} bank - Tone bank number (0-127).
+     * @param {number} bank - Tone bank number (0-16383).
      * @param {number} program - MIDI program number (0-127).
      * @param {number} amp - Amplification percentage (0-800).
      */
@@ -1807,7 +1807,7 @@ class TimidityPlayer {
 
     /**
      * Set real-time amplification for a drum note.
-     * @param {number} bank - Drum kit number (0-127).
+     * @param {number} bank - Drum kit number (0-16383).
      * @param {number} program - MIDI drum note number (0-127).
      * @param {number} amp - Amplification percentage (0-800).
      */
@@ -1817,7 +1817,7 @@ class TimidityPlayer {
 
     /**
      * Restore a melodic instrument's amplification to its timidity.cfg value.
-     * @param {number} bank - Tone bank number (0-127).
+     * @param {number} bank - Tone bank number (0-16383).
      * @param {number} program - MIDI program number (0-127).
      */
     resetMelodyAmplification(bank, program) {
@@ -1826,7 +1826,7 @@ class TimidityPlayer {
 
     /**
      * Restore a drum note's amplification to its timidity.cfg value.
-     * @param {number} bank - Drum kit number (0-127).
+     * @param {number} bank - Drum kit number (0-16383).
      * @param {number} program - MIDI drum note number (0-127).
      */
     resetDrumAmplification(bank, program) {
@@ -3218,8 +3218,8 @@ class TimidityPlayer {
      * @returns {Promise<number>} The drumset bank that was loaded.
      */
     async loadDrumKitFromBank(bank) {
-        if (!Number.isInteger(bank) || bank < 0 || bank > 127) {
-            throw new RangeError('Drumset bank must be an integer between 0 and 127');
+        if (!Number.isInteger(bank) || bank < 0 || bank > 16383) {
+            throw new RangeError('Drumset bank must be an integer between 0 and 16383');
         }
 
         let drums = await this.getDrumList(bank);
@@ -3797,7 +3797,9 @@ class TimidityPlayer {
                 return this._cfgData;
             })().catch(error => {
                 this._cfgPromise = null;
-                console.error('Failed to load timidity.cfg:', error);
+                if (error.name !== 'AuthenticationError') {
+                    console.error('Failed to load timidity.cfg:', error);
+                }
                 throw error;
             });
         }
