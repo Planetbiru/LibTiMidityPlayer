@@ -513,7 +513,8 @@ class TimidityPlayer {
             const patchInstrument = instrument || instrumentsByFile.get(file);
             if (this.instrumentLoader && !patchInstrument) {
                 this.emit('onInstrumentStatus', file, 'failed');
-                throw new Error(`Cannot resolve bank, drum status, and program for patch: ${file}`);
+                const error = new Error(`Cannot resolve bank, drum status, and program for patch: ${file}`);
+                throw error;
             }
 
             let promise = this.loadedPatches.get(file);
@@ -552,6 +553,10 @@ class TimidityPlayer {
         }
 
         this.emit('onInstrumentLoaded', total);
+        const missingPatchFiles = requiredPatches.filter(file => !this.loadedPatchFiles.has(file));
+        if (missingPatchFiles.length > 0) {
+            throw new Error(`Required sound patches were not loaded: ${missingPatchFiles.join(', ')}`);
+        }
     }
 
     /**
@@ -1314,6 +1319,7 @@ class TimidityPlayer {
                     this.lastDebugMessage = '';
                     this.songPtr = this.c.loadSong(streamPtr, optionsPtr); // Load song
                     if (this.songPtr !== 0) {
+                        this.channelMuteState.fill(false);
                         this._applyClippingPrevention(this.songPtr);
                         this._applyTransposeSettings(this.songPtr);
                         this._applyInstrumentPanningOverrides(this.songPtr);
@@ -2451,18 +2457,26 @@ class TimidityPlayer {
     applyMuteState(tracksData) {
         if (!this.songPtr && !this.realtimeSongPtr) return;
 
-        const soloChannels = tracksData.filter(t => t.solo && t.type !== 'audio').map(t => t.channel);
+        const midiTracks = tracksData.filter(t => t.type !== 'audio');
+        const hasSolo = midiTracks.some(t => t.solo);
+        const soloChannels = new Set(midiTracks.filter(t => t.solo).map(t => t.channel));
 
         for (let c = 0; c < 16; c++) {
-            const isMutedBySolo = soloChannels.length > 0 ? !soloChannels.includes(c) : false;
-            const isMutedDirectly = tracksData.some(t => t.channel === c && t.muted && t.type !== 'audio');
+            const channelTracks = midiTracks.filter(t => t.channel === c);
+            const isMutedBySolo = hasSolo && !soloChannels.has(c);
+            const isMutedDirectly = channelTracks.length > 0 && channelTracks.every(t => t.muted);
             const shouldBeMuted = isMutedBySolo || isMutedDirectly;
 
             if (this.channelMuteState[c] !== shouldBeMuted) {
                 this.setChannelMute(c, shouldBeMuted);
-                this.channelMuteState[c] = shouldBeMuted;
             }
         }
+
+        tracksData.forEach((track, index) => {
+            if (track.type !== 'audio') {
+                this.setTrackMute(index + 1, !!track.muted || (hasSolo && !track.solo));
+            }
+        });
     }
 
     /**
@@ -2476,6 +2490,9 @@ class TimidityPlayer {
         }
         if (this.realtimeSongPtr !== 0) {
             this.c.setChannelMute(this.realtimeSongPtr, channel, mute ? 1 : 0);
+        }
+        if (Number.isInteger(channel) && channel >= 0 && channel < 16) {
+            this.channelMuteState[channel] = Boolean(mute);
         }
     }    
     
@@ -2548,7 +2565,11 @@ class TimidityPlayer {
      * @returns {Promise<Blob>} The generated WAV file as a Blob.
      */
     renderOffline(options = {}) {
-        if (!this.lastMidiData) return null;
+        if (!this.lastMidiData) {
+            const error = new Error('Cannot render offline before a MIDI file has been loaded.');
+            this.emit('onError', error.message);
+            return Promise.reject(error);
+        }
         const hasConfiguredEffects = this.channelEffects.some(effects => effects.reverb || effects.chorus);
         const hasMidiEffectAutomation = ['reverbMap', 'chorusMap'].some((mapName) =>
             this.tempoMap?.[mapName]?.some(channelEvents =>
@@ -2604,7 +2625,21 @@ class TimidityPlayer {
         this.Module.HEAPU8.set(this.lastMidiData, midiDataPtr);
         const streamPtr = this.c.openMemoryStream(midiDataPtr, this.lastMidiData.length);
 
-        // We assume patches are already loaded from the previous normal load()
+        const requiredPatchList = this.c.getRequiredPatches(streamPtr);
+        const requiredPatchFiles = requiredPatchList
+            ? requiredPatchList.split('\n').filter(file => file.length > 0)
+            : [];
+        const missingPatchFiles = requiredPatchFiles.filter(file => !this.loadedPatchFiles.has(file));
+        if (missingPatchFiles.length > 0) {
+            this.c.closeStream(streamPtr);
+            this.Module._free(midiDataPtr);
+            this.Module._free(optionsPtr);
+            const error = new Error(`Offline render is missing required sound patches: ${missingPatchFiles.join(', ')}`);
+            this.emit('onError', error.message);
+            return Promise.reject(error);
+        }
+
+        this.c.seekStream(streamPtr, 0, 0);
         const renderSongPtr = this.c.loadSong(streamPtr, optionsPtr);
 
         this.c.closeStream(streamPtr);
@@ -2612,8 +2647,9 @@ class TimidityPlayer {
         this.Module._free(optionsPtr);
 
         if (renderSongPtr === 0) {
-            this.emit('onError', "Failed to prepare song for rendering.");
-            return null;
+            const error = new Error('Failed to prepare song for offline rendering.');
+            this.emit('onError', error.message);
+            return Promise.reject(error);
         }
 
         this._applyClippingPrevention(renderSongPtr);
@@ -2653,10 +2689,23 @@ class TimidityPlayer {
             this.tempoMap?.reverbMap?.some(channelEvents => channelEvents.some(event => event.value > 0));
         const tailSeconds = hasReverbSend ? 2.5 : 1;
         const renderBufferLength = Math.ceil(sampleRate * (durationSeconds + tailSeconds));
+        const maxSampleCount = renderBufferLength * channels;
         let currentTime = 0;
 
         const pcmBytes = this.bufferSize * channels * 2; // bytes per sample = 2
         const pcmBufferPtr = this.Module._malloc(pcmBytes);
+        let pcmBufferAllocated = true;
+        let renderSongAllocated = true;
+        const releaseOfflineResources = () => {
+            if (pcmBufferAllocated) {
+                pcmBufferAllocated = false;
+                this.Module._free(pcmBufferPtr);
+            }
+            if (renderSongAllocated) {
+                renderSongAllocated = false;
+                this.c.freeSong(renderSongPtr);
+            }
+        };
 
         const chunks = [];
         let totalLength = 0;
@@ -2713,21 +2762,36 @@ class TimidityPlayer {
             const processChunk = () => {
                 let iterations = 0;
                 while (iterations < 20) { // Render 20 chunks per frame
-                    let bytesReadMain = this.c.readWave(renderSongPtr, pcmBufferPtr, pcmBytes, 1);
+                    let bytesReadMain;
+                    try {
+                        bytesReadMain = totalLength >= maxSampleCount
+                            ? 0
+                            : this.c.readWave(renderSongPtr, pcmBufferPtr, pcmBytes, 1);
+                    } catch (error) {
+                        try {
+                            releaseOfflineResources();
+                        } catch (cleanupError) {
+                            this.emit('onError', `Offline render cleanup failed: ${cleanupError.message || cleanupError}`);
+                        }
+                        reject(error);
+                        return;
+                    }
                     if (bytesReadMain > 0) {
-                        const samples = bytesReadMain / 2;
-                        const chunk = new Int16Array(samples);
-                        chunk.set(new Int16Array(this.Module.HEAP16.buffer, pcmBufferPtr, samples));
-                        chunks.push(chunk);
-                        totalLength += chunk.length;
-                    } else if (bytesReadMain <= 0) {
-                        this.Module._free(pcmBufferPtr);
+                        const samples = Math.min(bytesReadMain / 2, maxSampleCount - totalLength);
+                        if (samples > 0) {
+                            const chunk = new Int16Array(samples);
+                            chunk.set(new Int16Array(this.Module.HEAP16.buffer, pcmBufferPtr, samples));
+                            chunks.push(chunk);
+                            totalLength += chunk.length;
+                        }
+                    }
+                    if (bytesReadMain <= 0 || totalLength >= maxSampleCount) {
                         if (renderCallbackPtr !== 0) {
                             // Do not call removeFunction because it's not exported by default and crashes Emscripten.
                             // We reuse the _offlineCallbackPtr to prevent memory leak.
                             this._spatialEvents = null;
                         }
-                        this.c.freeSong(renderSongPtr); // Free the temporary render instance
+                        releaseOfflineResources();
 
                         if (isSpatial && offlineCtx) {
                             // Cek apakah ada nilai CC selain 64
@@ -2857,12 +2921,22 @@ class TimidityPlayer {
                             offlineCtx.startRendering().then(renderedBuffer => {
                                 const wavBlob = this.audioBufferToWav(renderedBuffer);
                                 this.emit('onRenderComplete', wavBlob);
+                                this.emit('onRenderProgress', 100);
                                 resolve(wavBlob);
+                            }).catch(error => {
+                                this.emit('onError', error.message || String(error));
+                                reject(error);
                             });
                         } else {
-                            const wavBlob = this._chunksToWav(chunks, totalLength, sampleRate, channels);
-                            this.emit('onRenderComplete', wavBlob);
-                            resolve(wavBlob);
+                            try {
+                                const wavBlob = this._chunksToWav(chunks, totalLength, sampleRate, channels);
+                                this.emit('onRenderComplete', wavBlob);
+                                this.emit('onRenderProgress', 100);
+                                resolve(wavBlob);
+                            } catch (error) {
+                                this.emit('onError', error.message || String(error));
+                                reject(error);
+                            }
                         }
                         return;
                     }
@@ -2870,7 +2944,7 @@ class TimidityPlayer {
                 }
 
                 currentTime = this.c.getTime(renderSongPtr);
-                const progress = totalTime > 0 ? Math.min(100, Math.max(0, (currentTime / totalTime) * 100)) : 0;
+                const progress = totalTime > 0 ? Math.min(99, Math.max(0, (currentTime / totalTime) * 100)) : 0;
                 this.emit('onRenderProgress', progress);
 
                 setTimeout(processChunk, 0); // Yield to main thread
