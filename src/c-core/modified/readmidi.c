@@ -355,12 +355,26 @@ static void add_event(MidSong *song, uint8 type, uint8 channel, uintptr_t a, uin
     add_event_to_list(song, new_event_list);
 }
 
+static int same_tick_event_priority(const MidEvent *event) {
+    /* At equal ticks, releases precede attacks; velocity-zero Note On is a release. */
+    if (event->type == ME_NOTEOFF ||
+        (event->type == ME_NOTEON && event->b == 0))
+        return 0;
+    return 1;
+}
+
+static int event_precedes_or_equals(const MidEvent *left, const MidEvent *right) {
+    if (left->time != right->time)
+        return left->time < right->time;
+    return same_tick_event_priority(left) <= same_tick_event_priority(right);
+}
+
 /* Helper to add a new event to the sorted list */
 static void add_event_to_list(MidSong *song, MidEventList *new_event) {
     MidEventList *meep = song->evlist;
     MidEventList *next = meep->next;
 
-    while (next && (next->event.time < new_event->event.time)) {
+    while (next && event_precedes_or_equals(&next->event, &new_event->event)) {
         meep = next;
         next = meep->next;
     }
@@ -374,9 +388,12 @@ static int read_track(MidIStream *stream, MidSong *song, int append,
                       MidiParameterState *parameters)
 {
   MidEventList *meep = song->evlist;
+  MidEventList *tick_predecessor = NULL;
   MidEventList *next, *newlist;
   sint32 len;
+  sint32 insert_tick = 0;
   long next_pos, pos;
+  int have_insert_tick = 0;
   char tmp[4];
 
   meep = song->evlist;
@@ -386,6 +403,9 @@ static int read_track(MidIStream *stream, MidSong *song, int append,
       for (; meep->next; meep=meep->next)
 	;
       song->at = meep->event.time;
+      meep = song->evlist;
+      while (meep->next && meep->next->event.time < song->at)
+	meep = meep->next;
     }
   else
     song->at=0;
@@ -418,11 +438,22 @@ static int read_track(MidIStream *stream, MidSong *song, int append,
 	  return 0;
 	}
 
-      next=meep->next;
-      while (next && (next->event.time <= newlist->event.time))
+      if (!have_insert_tick || insert_tick != newlist->event.time)
 	{
-	  meep=next;
-	  next=meep->next;
+	  while (meep->next && meep->next->event.time < newlist->event.time)
+	    meep = meep->next;
+	  tick_predecessor = meep;
+	  insert_tick = newlist->event.time;
+	  have_insert_tick = 1;
+	}
+      else
+	meep = tick_predecessor;
+
+      next = meep->next;
+      while (next && event_precedes_or_equals(&next->event, &newlist->event))
+	{
+	  meep = next;
+	  next = meep->next;
 	}
 
       newlist->next=next;
